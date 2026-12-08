@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Den · Soul Cats</title>
+<meta name="description" content="Wake your cat and talk to it. Each Soul Cat is an AI agent bound to its NFT on Elysium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,900;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.chamber{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) minmax(340px,440px);gap:0;align-items:start;min-height:calc(100vh - 210px)}
+.rail{border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px;overflow:auto;position:sticky;top:calc(var(--navh,92px) + 6px);max-height:calc(100vh - var(--navh,92px) - 28px)}
+.rail .lbl{margin-bottom:4px}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:64px;padding:6px 10px;border:1px solid var(--line);background:transparent;color:var(--ink);width:100%}
+.pick:hover{background:#ffffff08;color:var(--ink)}
+.pick[aria-current=true]{border-color:var(--pom)}
+.pick pre{margin:0;font-size:3.6px;line-height:1.05;color:var(--mute)}
+.pick pre .s{color:var(--ink)}
+.pick b{font-weight:500;display:block}.pick small{color:var(--mute);font-size:13px}
+.work{border-right:1px solid var(--line);min-width:0}
+.altar{border-bottom:1px solid var(--line);padding:18px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;align-items:start}
+.altar > *{grid-column:2}
+.altar > pre{grid-column:1;grid-row:1 / span 9;position:sticky;top:calc(var(--navh,92px) + 12px)}
+.altar pre{margin:0 auto;font-size:9px;line-height:1.05;color:var(--mute);text-align:center}
+.altar pre .s{color:var(--ink)}
+.altar h2{font-size:34px;margin:4px 0 0}
+.altar .traits{border:1px solid var(--line);border-bottom:0}
+.qlock{border:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.qlock .lbl{margin:0}
+.qstate{font-size:13px}.qstate b{font-weight:500}
+.qstate .on{color:#8f97ff}
+.qlock .row button{min-height:36px;font-size:13px;padding:0 12px}
+.qdlg{background:var(--bg2);color:var(--ink);border:1px solid var(--line2);padding:22px;max-width:560px;width:calc(100% - 32px)}
+.qdlg::backdrop{background:#000c}
+.qdlg h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:30px;margin:4px 0 10px}
+.qdlg p{font-size:14px;line-height:1.55;margin:0 0 12px}
+.qdlg .phrase{display:block;border:1px dashed #8f97ff;color:#c6c9ff;padding:14px;font-size:15px;line-height:1.7;word-break:break-all;margin:0 0 12px;user-select:all}
+.qdlg input[type=text],.qdlg textarea{width:100%;box-sizing:border-box;background:transparent;border:1px solid var(--line2);color:var(--ink);font:inherit;font-size:14px;padding:10px;margin:0 0 12px}
+.qdlg textarea{min-height:76px;resize:vertical}
+.qdlg label.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:0 0 12px;cursor:pointer}
+.qdlg .qmsg{min-height:1.2em;color:var(--mute)}.qdlg .qmsg.err{color:#ff7a7a}
+.qdlg .row{justify-content:flex-end}
+.pqok{color:#8f97ff;text-decoration:none}.pqok:hover{text-decoration:underline}
+.room{display:flex;flex-direction:column;position:sticky;top:calc(var(--navh,92px) + 6px);height:calc(100vh - var(--navh,92px) - 28px);min-height:420px}
+.room #msgs{flex:1;max-height:none;min-height:0;overflow:auto}
+.room .chattop{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
+.room .chattop .lbl{margin:0}
+.chattog{display:none}
+.m .acts{display:flex;gap:12px;margin-top:6px;font-size:11.5px}
+.m .acts button{min-height:0;padding:0;border:0;background:transparent;color:var(--mute);font-size:11.5px;text-decoration:underline;text-underline-offset:3px}
+.m .acts button:hover{color:var(--ink);background:transparent}
+.m .acts button[disabled]{text-decoration:none;color:#8f97ff}
+.gatewrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:center;padding:clamp(18px,4vw,48px)}
+.gatewrap pre{margin:0;font-size:8.5px;line-height:1.05;color:var(--mute);text-align:center}
+.gatewrap pre .s{color:var(--ink)}
+.gatewrap h2{font-size:clamp(40px,6vw,72px)}
+@media(max-width:1100px){
+  .chamber{grid-template-columns:minmax(0,1fr) minmax(320px,400px)}
+  .rail{grid-column:1/-1;flex-direction:row;border-right:0;border-bottom:1px solid var(--line);max-height:none;overflow-x:auto;position:static}
+  .rail .lbl{display:none}
+  .pick{width:auto;flex:none;min-width:190px}
+}
+@media(max-width:760px){
+  .chamber{grid-template-columns:minmax(0,1fr)}
+  .gatewrap{grid-template-columns:minmax(0,1fr)}
+  .work{border-right:0}
+  .altar{grid-template-columns:minmax(0,1fr)}
+  .altar > *,.altar > pre{grid-column:1;grid-row:auto;position:static}
+  .altar pre{font-size:7px}
+  /* the chat rides along the bottom of the screen and slides up when you open it */
+  .room{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;height:auto;min-height:0;background:var(--bg2,#0d0e15);border-top:1px solid var(--line2)}
+  .room #msgs,.room .sugg{display:none}
+  .room.open{height:min(78vh,640px)}
+  .room.open #msgs{display:flex}.room.open .sugg{display:flex}
+  .chattog{display:inline-flex;min-height:32px;font-size:12px;padding:0 10px}
+  body.has-chatbar main{padding-bottom:120px}
+}
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="navin">
+    <a class="logo" href="/">⟡ SOUL CATS <b>·</b> <span class="mute" style="font-weight:400">den</span></a>
+    <div class="links"><a href="/mint#mint">Mint</a><a href="/catroom">Catroom</a><a href="/my-cats">My cats</a><a href="/den" aria-current="page" style="color:var(--ink)">Den</a><a href="/docs">Docs</a><a href="/verify">Verify</a></div>
+    <button class="sm hidden" id="signOut" type="button">[ sign out ]</button>
+    <button class="sm" id="wallet" type="button">[ connect wallet ]</button>
+  </div>
+  <div class="status">
+    <span>chain <b id="chainId">·</b></span>
+    <span>block <b id="blk">·</b></span>
+    <span class="stamp" id="netStamp">·</span>
+    <span class="hide">$SOUL CA <b id="tokenCa">soon</b></span>
+  </div>
+</nav>
+
+<main class="band" style="padding-top:22px">
+  <div class="wrap">
+
+    <!-- before sign-in -->
+    <div class="panel gatewrap" id="gate">
+      <pre id="gateArt" aria-hidden="true"></pre>
+      <div>
+        <div class="lbl">the den</div>
+        <h2>Something is <i>in the box.</i></h2>
+        <p class="mute" id="gateMsg">Connect the wallet that holds your cat and sign a free message. It proves the cat is yours, costs nothing, and sends no transaction.</p>
+        <div class="row"><button class="pri" id="awakenBtn" type="button">[ awaken ]</button><a class="btn" href="/mint#mint" id="mintLink">[ mint a cat ]</a></div>
+      </div>
+    </div>
+
+    <!-- after sign-in -->
+    <div class="panel chamber hidden" id="chamber">
+      <aside class="rail" id="rail" aria-label="Your cats"><div class="lbl">your cats</div></aside>
+
+      <div class="work">
+      <section class="altar" aria-label="Cat">
+        <pre id="soulArt" aria-label="Your cat"></pre>
+        <div><div class="lbl" id="soulNo">·</div><h2 id="soulName">·</h2><div class="lbl" id="soulLin">·</div></div>
+        <div class="traits" id="soulTraits"></div>
+        <div>
+          <div class="lbl">allowance right now</div>
+          <div class="meter"><i id="allowBar" style="width:0%"></i></div>
+          <div style="font-size:13px"><b id="allowTxt">·</b> <span class="mute">HYPE left · refills each epoch</span></div>
+        </div>
+        <div class="grow" id="grow" aria-live="polite"></div>
+        <div class="lanes" id="lanes"></div>
+        <div class="qlock" id="qlock">
+          <div class="lbl">quantum lock</div>
+          <div class="qstate" id="qState">·</div>
+          <div class="row" id="qBtns"></div>
+        </div>
+        <div class="row"><button class="sm" id="shareBtn" type="button">[ share on X ]</button><button class="sm" id="forget" type="button">[ clear memory ]</button><a class="sm btn" id="metaLink" href="#">[ metadata ↗ ]</a></div>
+      </section>
+
+        <section id="playground" aria-label="Playground"></section>
+      </div>
+
+      <section class="room chat" id="room" aria-label="Conversation">
+        <div class="chattop"><div class="lbl" id="chatWho">chat</div><button type="button" class="sm chattog" id="chatToggle" aria-expanded="false">[ open ▴ ]</button></div>
+        <div id="msgs" aria-live="polite"></div>
+        <div class="sugg" id="sugg"></div>
+        <form class="in" id="chatForm"><span>&gt;</span><input id="chatIn" autocomplete="off" maxlength="2000" placeholder="say something to your cat" aria-label="Message to your cat"><button class="pri" type="submit" id="sendBtn">[ send ]</button></form>
+      </section>
+    </div>
+
+    <p class="note">Replies come from AI models and can be wrong. Never share a private key or seed phrase with a cat. Its memory moves with the NFT if you sell it.</p>
+  </div>
+</main>
+
+<dialog class="qdlg" id="qDlg" aria-labelledby="qTitle">
+  <div class="lbl" id="qStep">quantum lock</div>
+  <h3 id="qTitle">·</h3>
+  <div id="qBody"></div>
+  <p class="qmsg" id="qMsg" role="status"></p>
+  <div class="row" id="qAct"></div>
+</dialog>
+<script type="module">import { asciiHeadings } from "/asciitext.js"; asciiHeadings();</script>
+<script type="module" src="/awaken.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify · Soul Cats</title>
+<meta name="description" content="Check a Soul Cats cat reply or Bowl epoch receipt against its post-quantum signature, in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,900;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script type="importmap">
+{ "imports": {
+  "@noble/post-quantum/": "/vendor/noble/post-quantum/",
+  "@noble/hashes/": "/vendor/noble/hashes/",
+  "@noble/curves/": "/vendor/noble/curves/"
+} }
+</script>
+<style>
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.vgrid>section{padding:20px;min-width:0}
+.vgrid>section+section{border-left:1px solid var(--line)}
+.vgrid h2{font-size:clamp(34px,4.6vw,52px);margin:4px 0 12px}
+.vgrid textarea,.vgrid input{width:100%;box-sizing:border-box;background:transparent;border:1px solid var(--line2);color:var(--ink);font:inherit;font-size:13px;padding:10px;margin:0 0 12px}
+.vgrid textarea{min-height:200px;resize:vertical;word-break:break-all}
+.verdict{border:1px solid var(--line2);padding:14px 16px;margin:0 0 14px;font-size:15px}
+.verdict.ok{border-color:#8f97ff;color:#c6c9ff}
+.verdict.bad{border-color:var(--pom);color:var(--pom)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);border-top:1px solid var(--line);font-size:13px}
+.kv div{padding:8px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.kv div:nth-child(odd){color:var(--mute)}
+.reply{white-space:pre-wrap;border-left:2px solid var(--line2);padding:6px 12px;margin:12px 0;font-size:14px}
+.keys{font-size:13px;line-height:1.7}
+.keys b{font-weight:500}
+.chk{font-size:13px;margin:4px 0}.chk.ok{color:#8f97ff}.chk.bad{color:var(--pom)}
+@media(max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}.vgrid>section+section{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="navin">
+    <a class="logo" href="/">⟡ SOUL CATS <b>·</b> <span class="mute" style="font-weight:400">verify</span></a>
+    <div class="links"><a href="/mint#mint">Mint</a><a href="/catroom">Catroom</a><a href="/my-cats">My cats</a><a href="/den">Den</a><a href="/docs">Docs</a><a href="/verify" aria-current="page" style="color:var(--ink)">Verify</a></div>
+  </div>
+  <div class="status">
+    <span>chain <b id="chainId">·</b></span>
+    <span class="stamp" id="netStamp">·</span>
+  </div>
+</nav>
+<main class="band" style="padding-top:22px">
+  <div class="wrap">
+    <div class="panel vgrid">
+      <section>
+        <div class="lbl">verify</div>
+        <h2>Did a cat <i>really</i> say that?</h2>
+        <p class="mute">Every cat reply is signed with ML-DSA-65 (FIPS 204) and every Bowl epoch with SLH-DSA (FIPS 205). Both are post-quantum signature standards. The check below runs in your browser.</p>
+        <textarea id="input" spellcheck="false" placeholder='Paste a receipt: {"alg":"ML-DSA-65","keyId":"…","payload":"…","sig":"…"}' aria-label="Receipt JSON"></textarea>
+        <div class="row"><button class="pri" id="verifyBtn" type="button">[ verify ]</button><input id="epochIn" type="text" inputmode="numeric" placeholder="or an epoch number" aria-label="Epoch number" style="max-width:190px;margin:0"><button id="epochBtn" type="button">[ load epoch ]</button></div>
+        <div class="lbl" style="margin-top:22px">signing keys</div>
+        <div class="keys" id="keys">loading…</div>
+      </section>
+      <section aria-live="polite">
+        <div class="verdict" id="verdict">Paste a receipt, or open one from a reply in the Den.</div>
+        <div id="detail"></div>
+      </section>
+    </div>
+    <p class="note">A valid signature proves the Soul Cats server signed exactly this text with the key above. Compare the key ids with the ones pinned in the project's GitHub README, so you aren't trusting this page alone.</p>
+  </div>
+</main>
+<script type="module">import { asciiHeadings } from "/asciitext.js"; asciiHeadings();</script>
+<script type="module" src="/verify.js"></script>
+</body>
+</html>

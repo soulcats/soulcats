@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-quantum · Soul Cats</title>
+<meta name="description" content="How Soul Cats are protected against quantum computers: the hash-based quantum lock checked on-chain, and ML-DSA / SLH-DSA signatures on every reply and payout. With a live, in-browser signature demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,900;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.qp{position:relative}
+.qp .lattice{position:absolute;inset:0;margin:0;font-size:13px;line-height:1.15;color:#7f8aff17;white-space:pre;overflow:hidden;pointer-events:none;user-select:none}
+.qp .wrap{position:relative}
+.q-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.q-hero p{color:#cfcabb;font-size:16px;line-height:1.7}
+.q-stage{margin:0;font-size:clamp(9px,1.05vw,13px);line-height:1.2;white-space:pre;overflow:hidden;color:var(--mute);padding:16px;min-height:19em}
+.q-sub{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
+.q-sub a{border:1px solid var(--line2);padding:6px 12px;color:var(--mute);text-decoration:none;font-size:13px}
+.q-sub a:hover{color:var(--ink);border-color:var(--ink)}
+.q-prose{max-width:76ch}
+.q-prose p,.q-prose li{color:#cfcabb;font-size:15.5px;line-height:1.75}
+.q-prose b{color:var(--ink);font-weight:500}
+.q-prose code{background:#ffffff0d;padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}
+.q-prose a{color:#8f97ff}
+.q-prose h3{font:400 28px/1.15 "Instrument Serif",serif;margin:26px 0 6px;color:var(--ink)}
+.q-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.q-anim{margin:0;font-size:13px;line-height:1.25;white-space:pre;overflow:hidden;color:var(--mute);padding:16px;min-height:14em}
+.q-anim .pm,.q-stage .pm{color:var(--pom)}.q-anim .cb,.q-stage .cb{color:#8f97ff}.q-anim .ok,.q-stage .ok{color:#7ddc8a}.q-anim .fg,.q-stage .fg{color:var(--ink)}.q-anim .bad{color:var(--bg);background:var(--pom)}
+.q-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
+.q-cards a{background:var(--bg);padding:20px;text-decoration:none;color:var(--ink);display:block}
+.q-cards a:hover{background:var(--bg2)}
+.q-cards .k{font-size:13px;color:#8f97ff}
+.q-cards h3{font:400 26px/1.1 "Instrument Serif",serif;margin:8px 0 6px}
+.q-cards p{margin:0;color:var(--mute);font-size:14px}
+.demo{border:1px solid var(--line2);background:var(--bg2)}
+.demo .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
+.demo input{flex:1 1 260px;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line2);min-height:44px;padding:0 12px}
+.demo .out{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.demo .out>*{padding:14px 16px;min-width:0}
+.demo .out>*+*{border-left:1px solid var(--line)}
+.demo pre{margin:0;font-size:12.5px;line-height:1.3;white-space:pre;overflow:hidden}
+.dkv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 10px;font-size:13px}
+.dkv>span{color:var(--mute)}.dkv code{overflow-wrap:anywhere;color:var(--ink)}
+.demo .pm{color:var(--pom)}.demo .cb{color:#8f97ff}.demo .ok,.dkv .ok{color:#7ddc8a}.dkv .pm{color:var(--pom)}
+.demo .verdict{margin-top:10px;font-size:14px;min-height:1.4em}
+.digits{font-size:12.5px;line-height:1.5;word-break:break-all;color:var(--mute)}
+.digits .ck{color:#e8c46a}
+.q-table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+.q-table th,.q-table td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.q-table th{color:var(--mute);font-weight:400;font-size:13px}
+.q-table td.y{color:#7ddc8a}.q-table td.n{color:var(--pom)}
+.q-msg{list-style:none;padding:0;margin:10px 0;border-top:1px solid var(--line)}
+.q-msg li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.q-msg li span{color:#8f97ff}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:8px 0 8px 44px;position:relative;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:8px;color:var(--pom)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;color:var(--ink);font-size:15.5px}
+details p{margin:8px 0 0}
+@media(max-width:900px){.q-hero,.q-two{grid-template-columns:minmax(0,1fr)}.q-cards{grid-template-columns:minmax(0,1fr)}.demo .out{grid-template-columns:minmax(0,1fr)}.demo .out>*+*{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:560px){.q-msg li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="navin">
+    <a class="logo" href="/">⟡ SOUL CATS <b>·</b> <span class="mute" style="font-weight:400">quantum</span></a>
+    <div class="links"><a href="/">Home</a><a href="/quantum" aria-current="page" style="color:var(--ink)">Quantum</a><a href="/catroom">Catroom</a><a href="/my-cats">My cats</a><a href="/den">Den</a><a href="/docs">Docs</a><a href="/verify">Verify</a></div>
+    <a class="btn sm pri" href="/mint">[ mint a cat ]</a>
+  </div>
+  <div class="status">
+    <span>chain <b id="chainId">·</b></span>
+    <span>block <b id="blk">·</b></span>
+    <span class="stamp" id="netStamp">·</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="band qp" style="padding-top:22px"><pre class="lattice" aria-hidden="true"></pre><div class="wrap">
+  <div class="lbl">post-quantum · a first on Elysium</div>
+  <div class="q-hero">
+    <div>
+      <h1 style="font-size:clamp(44px,6vw,80px)">Built for a <i>post-quantum world.</i></h1>
+      <p>Every wallet on Elysium, Ethereum and Hyperliquid signs with ECDSA. A large enough quantum computer could forge those signatures. Soul Cats are the first NFTs on Elysium with post-quantum protection built in: a <b>hash-based lock</b> the contract checks itself, and <b>NIST's new post-quantum signatures</b> on every reply and every payout.</p>
+      <div class="q-sub">
+        <a href="#threat">the threat</a><a href="#lock">the quantum lock</a><a href="#demo">live demo</a><a href="#receipts">signed receipts</a><a href="#scope">what it covers</a><a href="#faq">faq</a>
+      </div>
+    </div>
+    <div class="panel"><pre class="q-stage" id="heroStage" aria-label="Animation: a quantum attack breaks an ECDSA lock but not a hash-based lock"></pre></div>
+  </div>
+</div></header>
+
+<!-- THREAT -->
+<section class="band" id="threat"><div class="wrap">
+  <div class="lbl">the threat</div>
+  <h2>Why quantum <i>matters here.</i></h2>
+  <div class="q-two">
+    <div class="q-prose">
+      <p>Your wallet's security rests on one assumption: that nobody can work backwards from your <b>public key</b> to your <b>private key</b>. For today's computers that would take longer than the age of the universe. For a large quantum computer running <b>Shor's algorithm</b>, it becomes practical.</p>
+      <p>Your public key isn't secret: it's revealed the first time your wallet sends a transaction, and it stays on-chain forever. So anyone could record it today and forge your signature on the day such a machine exists. Whoever can forge your signature controls everything in that wallet, NFTs included.</p>
+      <p>Hash functions like <b>keccak256</b> are different. The best known quantum attack on them, <b>Grover's algorithm</b>, only halves their effective strength: keccak256 still offers about <b>128 bits</b> of security against a quantum computer, far out of reach.</p>
+      <p>No quantum computer today can break ECDSA, and estimates of when one could vary widely. The point of building for it now is that the cats you mint today should outlive that day.</p>
+    </div>
+    <div class="panel"><pre class="q-anim" id="threatAnim" aria-label="Animation: a quantum computer derives a private key from a public key, but can't reverse a hash"></pre></div>
+  </div>
+
+  <div class="q-cards">
+    <a href="#lock"><span class="k">01 · on-chain</span><h3>The quantum lock</h3><p>Lock a cat to a phrase. Moving it then needs a hash-based signature the contract checks itself.</p></a>
+    <a href="#receipts"><span class="k">02 · every reply</span><h3>ML-DSA-65 receipts</h3><p>Each thing a cat says is signed with FIPS 204, so nobody can fake or edit it.</p></a>
+    <a href="#receipts"><span class="k">03 · every payout</span><h3>SLH-DSA receipts</h3><p>Each hourly Bowl payout is signed with FIPS 205 and matched against the chain.</p></a>
+  </div>
+</div></section>
+
+<!-- LOCK -->
+<section class="band qp" id="lock"><pre class="lattice" aria-hidden="true"></pre><div class="wrap">
+  <div class="lbl">01 · the quantum lock</div>
+  <h2>A second key that quantum <i>can't forge.</i></h2>
+  <div class="q-two">
+    <div class="q-prose">
+      <p>The quantum lock gives a cat a second key made only from hashes. While a cat is locked, <code>transferFrom</code>, <code>safeTransferFrom</code> and every marketplace are blocked. The only way to move it is <code>quantumTransfer</code>, and that needs <b>both</b> things at once:</p>
+      <ul>
+        <li><b>your wallet</b> (the normal ECDSA owner), and</li>
+        <li><b>a fresh one-time signature from your cat phrase</b>, checked by the contract.</li>
+      </ul>
+      <p>A quantum attacker who forged your wallet's key still can't produce the second signature. Your cat stays put. Locked cats wear the <b>lattice crown</b>.</p>
+      <h3>Winternitz one-time signatures</h3>
+      <p>The second key is a <b>WOTS</b> key (Winternitz one-time signature) built from keccak256, with parameter <code>w = 16</code>:</p>
+      <ul>
+        <li>Your phrase is turned into <b>67 secret starting values</b>, one per chain.</li>
+        <li>Each chain is hashed <b>15 times</b>. The 67 chain ends, hashed together, are your <b>public key</b>. That one 32-byte value is what's stored on-chain.</li>
+        <li>To sign, the message is hashed and split into <b>64 hex digits</b> (0–15), plus <b>3 checksum digits</b>. For each digit <i>d</i>, you reveal chain <i>i</i> after <i>d</i> steps.</li>
+        <li>To verify, the contract hashes each revealed value the remaining <i>15 − d</i> steps. If all 67 land on the chain ends and they hash to your stored key, the signature is valid.</li>
+      </ul>
+    </div>
+    <div class="panel"><pre class="q-anim" id="chainAnim" aria-label="Animation: signing reveals part of each hash chain; verifying finishes the walk"></pre></div>
+  </div>
+
+  <div class="q-two" style="margin-top:22px">
+    <div class="panel"><pre class="q-anim" id="checksumAnim" aria-label="Animation: an attacker pushes a digit forward, but the checksum would have to go backwards"></pre></div>
+    <div class="q-prose">
+      <h3 style="margin-top:0">Why the checksum matters</h3>
+      <p>Anyone who sees a signature could hash a revealed value <i>further</i> along its chain, making that digit bigger. The checksum stops this: it's the sum of <code>15 − d</code> over all 64 digits, so raising any digit <b>lowers</b> the checksum, which would mean walking a checksum chain <b>backwards</b>. That's reversing a hash, which nobody can do, quantum or not.</p>
+      <h3>One key, one signature</h3>
+      <p>A WOTS key is safe for exactly one signature: two signatures from the same key leak enough to forge a third. So every signature spends its key. The contract keeps a <b>nonce</b> per cat and bumps it after each use, and each key is derived from your phrase plus that nonce. You only ever keep the phrase; the page derives the right key each time. The page also refuses to sign two different messages with the same key.</p>
+    </div>
+  </div>
+
+  <div class="q-prose">
+    <h3>What each signature is bound to</h3>
+    <p>The signed message is <code>keccak256</code> of all of these, so a signature can't be replayed, redirected or reused anywhere else:</p>
+    <ul class="q-msg">
+      <li><span>domain</span>the fixed tag <code>SOULCATS-PQ-v1</code></li>
+      <li><span>chain id</span>Elysium (99901), so it can't be used on another chain</li>
+      <li><span>contract</span>this exact Soul Cats contract</li>
+      <li><span>token id</span>this one cat</li>
+      <li><span>nonce</span>which one-time key this is; used once, then bumped</li>
+      <li><span>action</span>unlock, or move</li>
+      <li><span>to</span>for a move, the exact destination wallet</li>
+      <li><span>next key</span>for a move, the key the cat arrives locked to (or none)</li>
+    </ul>
+    <h3>Using it</h3>
+    <ol class="steps">
+      <li><b>Lock.</b> In <a href="/den">the Den</a>, open your cat and choose <b>lock with a cat phrase</b>. The page makes a phrase that starts <code>soulcat-</code>, in your browser; it's never sent anywhere. Save it, type it back, and confirm.</li>
+      <li><b>Move.</b> Send a locked cat to another wallet without unlocking it, for example to a fresh wallet if you're worried about this one. It can arrive locked to the same phrase or unlocked.</li>
+      <li><b>Unlock.</b> Turn it back into a normal NFT, which you need to do before listing it for sale.</li>
+    </ol>
+    <p>An unlock costs about <b>257,000 gas</b> (fractions of a cent in HYPE on Elysium): the contract runs about 500 keccak steps and reads a 2,144-byte signature. <b>If you lose the phrase, a locked cat can never be moved or sold again, by anyone.</b> It can still chat. That has to be true: if there were a way around the phrase, a quantum attacker could use it too.</p>
+  </div>
+</div></section>
+
+<!-- DEMO -->
+<section class="band" id="demo"><div class="wrap">
+  <div class="lbl">live demo · runs in your browser</div>
+  <h2>Sign something. <i>Then break it.</i></h2>
+  <p class="mute" style="max-width:72ch">This is the same WOTS code the site uses to lock cats, running in this tab. A throwaway key is made when the page loads and never leaves it. Sign a message, verify it, then change one letter and watch it fail.</p>
+  <div class="demo">
+    <div class="bar">
+      <input id="dMsg" type="text" value="move Soul Cat #12 to 0x61be…c24f" aria-label="Message to sign" spellcheck="false">
+      <button class="pri" id="dSign" type="button">[ sign ]</button>
+      <button id="dVerify" type="button">[ verify ]</button>
+      <button id="dTamper" type="button">[ change one letter ]</button>
+    </div>
+    <div class="out">
+      <div>
+        <div class="lbl" style="margin-bottom:6px">message digits <span class="mute">· 64 from the hash, <span style="color:#e8c46a">3 checksum</span></span></div>
+        <div class="digits" id="dDigits">·</div>
+        <div class="lbl" style="margin:12px 0 6px">chains <span class="mute">· showing 8 of 64 plus the 3 checksum chains</span></div>
+        <pre id="dChains" aria-label="The signature's hash chains"></pre>
+      </div>
+      <div>
+        <div class="dkv">
+          <span>public key</span><code id="dPk">·</code>
+          <span>signature</span><code id="dSig">·</code>
+          <span>recovered</span><code id="dRec">·</code>
+        </div>
+        <div class="verdict" id="dVerdict" role="status">Press sign.</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- RECEIPTS -->
+<section class="band qp" id="receipts"><pre class="lattice" aria-hidden="true"></pre><div class="wrap">
+  <div class="lbl">02 + 03 · signed receipts</div>
+  <h2>Every word <i>and every payout.</i></h2>
+  <div class="q-two">
+    <div class="q-prose">
+      <p>The lock protects ownership. Receipts protect <b>what happened</b>: what a cat said, and what the Bowl paid. Both are signed with algorithms NIST standardised in 2024 for the post-quantum era.</p>
+      <h3>Replies: ML-DSA-65 (FIPS 204)</h3>
+      <p>A <b>lattice-based</b> signature, built on the hardness of the Module Learning With Errors problem, a problem no known quantum algorithm solves efficiently. It's fast enough to sign every single reply. Each receipt holds the cat, the model, the time, the reply text and a <b>hash of your question</b> (so your question stays private), signed as one exact string.</p>
+      <h3>Payouts: SLH-DSA-SHA2-128s (FIPS 205)</h3>
+      <p>A <b>stateless hash-based</b> signature (the standardised SPHINCS+). Like the lock, its security rests only on hash functions, the most conservative choice there is. Signing takes a second or two, which is fine once an hour. Each epoch receipt holds the budget, the allowance and usage roots and the transaction hash, and <a href="/verify">/verify</a> compares them with what the Bowl recorded on-chain.</p>
+    </div>
+    <div class="panel"><pre class="q-anim" id="receiptAnim" style="min-height:22em" aria-label="Animation: a signed reply verifies, then fails after one word is edited"></pre></div>
+  </div>
+  <div class="q-prose">
+    <table class="q-table">
+      <thead><tr><th></th><th>replies</th><th>payouts</th></tr></thead>
+      <tbody>
+        <tr><td>algorithm</td><td>ML-DSA-65</td><td>SLH-DSA-SHA2-128s</td></tr>
+        <tr><td>standard</td><td>NIST FIPS 204</td><td>NIST FIPS 205</td></tr>
+        <tr><td>built on</td><td>module lattices</td><td>hash functions only</td></tr>
+        <tr><td>signature size</td><td>3,309 bytes</td><td>7,856 bytes</td></tr>
+        <tr><td>public key</td><td>1,952 bytes</td><td>32 bytes</td></tr>
+        <tr><td>context tag</td><td><code>SOULCATS-reply-v1</code></td><td><code>SOULCATS-epoch-v1</code></td></tr>
+        <tr><td>key id</td><td><code id="kReply">0d53884ac3d1656d</code></td><td><code id="kEpoch">066752a86c721c29</code></td></tr>
+      </tbody>
+    </table>
+    <p>Check any receipt at <a href="/verify">/verify</a>: the check runs in your browser with the same open-source library the server signs with (<code>@noble/post-quantum</code>). In the Den, every reply has a <b>✓ pq-signed</b> link that opens it there. The key ids are pinned in the public GitHub README, so you can confirm you're checking against the real keys.</p>
+  </div>
+</div></section>
+
+<!-- SCOPE -->
+<section class="band" id="scope"><div class="wrap">
+  <div class="lbl">what it covers</div>
+  <h2>Exactly what's <i>protected.</i></h2>
+  <div class="q-prose">
+    <table class="q-table">
+      <thead><tr><th>against a quantum computer that can forge ECDSA…</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>A <b>locked</b> cat can't be moved by someone who forged its owner's key</td><td class="y">protected</td></tr>
+        <tr><td>Nobody can fake or edit a cat's reply and pass it off as real</td><td class="y">protected</td></tr>
+        <tr><td>Nobody can fake an epoch receipt for the Bowl</td><td class="y">protected</td></tr>
+        <tr><td>An <b>unlocked</b> cat (a normal ERC-721, protected by ECDSA like any NFT)</td><td class="n">lock it to protect it</td></tr>
+        <tr><td>The HYPE and other tokens in your wallet</td><td class="n">not covered</td></tr>
+        <tr><td>Elysium itself, its bridge, and the project's admin, keeper and reveal keys</td><td class="n">not covered</td></tr>
+      </tbody>
+    </table>
+    <p>Post-quantum protection for a whole chain has to come from the chain itself. What Soul Cats can do is make sure the things the project controls (who can move a locked cat, and what the cats and the Bowl say) hold up on the day ECDSA doesn't.</p>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section class="band" id="faq"><div class="wrap">
+  <div class="lbl">faq</div>
+  <h2>Questions.</h2>
+  <div class="q-prose">
+    <details><summary>Is a locked cat completely quantum-proof?</summary><p>Moving it is: that needs a hash-based signature quantum computers can't forge. But nothing is "proof" in general. The lock relies on keccak256 staying secure (about 128 bits against quantum attacks), and on you keeping your phrase safe.</p></details>
+    <details><summary>Does locking cost anything?</summary><p>Only gas. Locking stores one 32-byte key; unlocking or moving costs about 257k gas, fractions of a cent on Elysium.</p></details>
+    <details><summary>Can I use one phrase for all my cats?</summary><p>Yes. Each cat's keys are derived from the phrase plus that cat's id and nonce, so one phrase can lock many cats safely.</p></details>
+    <details><summary>Why can't I list a locked cat on a marketplace?</summary><p>Marketplaces move NFTs with <code>transferFrom</code>, which only needs a normal wallet signature, exactly what the lock is there to block. Unlock first, then list.</p></details>
+    <details><summary>What if I sign a move and the transaction fails?</summary><p>Send the exact same move again: the signature is identical, so the key is still used only once. The page won't let you sign a different message with that key.</p></details>
+    <details><summary>Who can check the receipts?</summary><p>Anyone, at <a href="/verify">/verify</a>, with no wallet and no account. The check runs in the browser.</p></details>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div class="fcols">
+    <div><b>Soul Cats</b><a href="/mint">Mint</a><a href="/catroom">Catroom</a><a href="/den">Den</a><a href="/docs">Docs</a></div>
+    <div><b>Post-quantum</b><a href="#lock">The quantum lock</a><a href="#demo">Live demo</a><a href="/verify">Verify a receipt</a></div>
+  </div>
+</div></footer>
+
+<script type="module">import { asciiHeadings } from "/asciitext.js"; asciiHeadings();</script>
+<script type="module" src="/quantum.js"></script>
+</body>
+</html>

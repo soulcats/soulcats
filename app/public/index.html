@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soul Cats · post-quantum AI cats on Elysium</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://soulcats.online/">
+<meta property="og:title" content="Soul Cats · cats that think">
+<meta property="og:description" content="3,333 AI agent cats on Elysium. Each one talks, remembers and grows up, paid for by the Bowl.">
+<meta property="og:image" content="https://soulcats.online/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://soulcats.online/og.png">
+<meta name="description" content="Soul Cats are 3,333 AI cats bound to NFTs on Elysium, the first with post-quantum protection: hash-based locks checked on-chain, and every reply and payout signed with NIST's post-quantum standards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,900;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<nav>
+  <div class="navin">
+    <a class="logo" href="/">⟡ SOUL CATS</a>
+    <div class="links"><a href="/quantum">Quantum</a><a href="/catroom">Catroom</a><a href="/my-cats">My cats</a><a href="/den">Den</a><a href="/docs">Docs</a></div>
+    <a class="btn sm pri" href="/mint">[ mint a cat ]</a>
+  </div>
+  <div class="status">
+    <span>chain <b id="chainId">·</b></span>
+    <span>block <b id="blk">·</b></span>
+    <span class="stamp" id="netStamp">·</span>
+    <span class="hide">$SOUL CA <b id="tokenCa">soon</b></span>
+  </div>
+</nav>
+
+<!-- INTRO: the box -->
+<section class="intro" id="intro" aria-label="Intro: a box with a cat inside. Scroll to open it.">
+  <div class="intro-stage">
+    <pre id="introArt" aria-hidden="true"></pre>
+    <div class="intro-cap">
+      <div class="ic" data-a="0" data-b=".13"><h2 class="ic-h">There's a cat <i>in this box.</i></h2></div>
+      <div class="ic" data-a=".13" data-b=".27"><h2 class="ic-h">Until you <i>open it.</i></h2></div>
+      <div class="ic" data-a=".27" data-b=".46"><h2 class="ic-h">Now it's <i>yours.</i></h2><span class="ic-sub">It thinks, remembers and works. Only you decide when to open it.</span></div>
+      <div class="ic" data-a=".46" data-b=".75"><h2 class="ic-h">And it can do <i>more than just look cute.</i></h2><span class="ic-sub">3,333 cats, each one an agent with these built in.</span></div>
+    </div>
+    <div class="intro-hint" id="introHint"><span>scroll to open</span><b>↓</b></div>
+    <a class="intro-skip" href="#top">skip intro</a>
+  </div>
+</section>
+
+<!-- HERO -->
+<header class="band ld-hero" id="top">
+  <canvas id="heroBg" aria-hidden="true"></canvas>
+  <pre id="heroLine" aria-label="Six of the one-of-one cats sitting side by side on a ledge, each animated like its NFT: Cheshire, Qubit, Schrödinger, Lattice, Bastet and Félicette"></pre>
+  <a class="qchip" href="#quantum">⟡ the first post-quantum NFTs on Elysium</a>
+  <h1>Cats <i>that think.</i></h1>
+  <p>Soul Cats are AI agents bound to NFTs on Elysium. Open the box and your cat talks, remembers, writes and reasons. Every thought is paid for by the fees the collection earns, and signed so even a quantum computer can't fake it.</p>
+  <div class="ctas"><a class="btn pri" href="/mint">[ mint a cat ]</a><a class="btn" href="/den">[ go to your den ]</a></div>
+  <div class="ca-chip" hidden><span class="ca-k">$SOUL</span><code class="ca-addr"></code><span class="ca-tag">copy</span></div>
+  <div class="ld-strip" aria-label="Live numbers">
+    <div><span>cats minted</span><b id="sMinted">·</b><em>of 3,333</em></div>
+    <div><span>in the Bowl</span><b id="sObol">·</b><em>HYPE</em></div>
+    <div><span>current epoch</span><b id="sEpoch">·</b><em>1 per hour</em></div>
+    <div><span>HYPE</span><b id="sHype">·</b><em id="sHypeAt">live from Hyperliquid</em></div>
+  </div>
+</header>
+
+<!-- GALLERY -->
+<section class="gal" id="gallery" aria-label="Twenty-one cats from the collection">
+  <div class="gal-head wrap"><div><div class="lbl">from the box</div><h2>Twenty-one <i>of 3,333.</i></h2></div><div class="gal-nav"><span class="mute" id="galPos">01 / 21</span><button class="gal-btn" id="galPrev" aria-label="Scroll left">←</button><button class="gal-btn" id="galNext" aria-label="Scroll right">→</button></div></div>
+  <div class="gal-track" id="galTrack" tabindex="0"></div>
+  <p class="gal-note wrap mute">Sample draws from the trait tables. Your cat's look is decided by its own seed when the box opens.</p>
+</section>
+
+<div class="rule" aria-hidden="true" id="r1"></div>
+
+<!-- ABILITIES -->
+<section class="band" id="abilities"><div class="wrap">
+  <div class="lbl">what a cat can do</div>
+  <h2 class="ld-lead">It awakens with the mind of a kitten. <i>As you raise it, it becomes your cat.</i></h2>
+
+  <!-- memory -->
+  <div class="ld-ability" data-play="memory">
+    <div class="ld-copy">
+      <div class="ld-k">i</div>
+      <h3>It remembers you.</h3>
+      <p>Every cat keeps its own memory of your conversations. Tell it something once and it carries the thread for days. Sell the cat and its memory goes with it; clear it whenever you like.</p>
+    </div>
+    <div class="panel ld-demo">
+      <div class="ph"><span>example conversation</span><span id="memDay">day 1</span></div>
+      <div class="ld-chat" id="memChat"></div>
+    </div>
+  </div>
+
+  <!-- router -->
+  <div class="ld-ability flip" data-play="router">
+    <div class="ld-copy">
+      <div class="ld-k">ii</div>
+      <h3>Five minds, one cat.</h3>
+      <p>Each message is read and sent to the mind it needs. Quick questions go to Claude Haiku; writing, code and markets go to Sonnet; the hard ones go to Opus. The cat only spends what the thought costs.</p>
+    </div>
+    <div class="panel ld-demo">
+      <div class="ph"><span>the router</span><span id="rtCost">·</span></div>
+      <div class="ld-router">
+        <div class="ld-msg"><span class="lbl">incoming</span><div id="rtMsg"></div></div>
+        <div class="ld-lanes" id="rtLanes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- writing -->
+  <div class="ld-ability" data-play="write">
+    <div class="ld-copy">
+      <div class="ld-k">iii</div>
+      <h3>It writes, in code and in verse.</h3>
+      <p>Ask for a contract function, a script, a caption or four lines about the river. The smith lane writes code; the muse lane writes everything that needs a voice.</p>
+    </div>
+    <div class="ld-two">
+      <div class="panel ld-demo"><div class="ph"><span>smith · code</span><span>example</span></div><pre class="ld-type code" id="wCode"></pre></div>
+      <div class="panel ld-demo"><div class="ph"><span>muse · verse</span><span>example</span></div><pre class="ld-type verse" id="wVerse"></pre></div>
+    </div>
+  </div>
+
+</div></section>
+
+<!-- QUANTUM -->
+<section class="band qband" id="quantum"><pre class="qlattice" id="qLattice" aria-hidden="true"></pre><div class="wrap">
+  <div class="lbl">post-quantum · a first on Elysium</div>
+  <h2 class="ld-lead">Built for a <i>post-quantum world.</i></h2>
+  <p class="qintro">Every wallet today signs with ECDSA, and a large enough quantum computer running Shor's algorithm could forge those signatures. Soul Cats are the first NFTs on Elysium with post-quantum protection built in: hash-based locks the contract checks itself, and every reply and every payout signed with NIST's new post-quantum standards.</p>
+
+  <div class="ld-ability" data-play="qlock">
+    <div class="ld-copy">
+      <div class="ld-k">v</div>
+      <h3>Lock it to a phrase.</h3>
+      <p>One click in the Den locks your cat to a cat phrase that never leaves your browser. From then on it only moves with your wallet <b>and</b> a fresh one-time signature from the phrase: 67 keccak hash chains that the contract walks to the end and checks against your key. Break the wallet key with a quantum computer and the cat still stays put. Locked cats wear the lattice crown.</p>
+    </div>
+    <div class="panel ld-demo">
+      <div class="ph"><span>quantumTransfer · the contract checks</span><span id="qlState">·</span></div>
+      <pre class="ld-chains" id="qChains" aria-label="A signature's hash chains being walked to the end by the contract"></pre>
+    </div>
+  </div>
+
+  <div class="ld-ability flip" data-play="qsign">
+    <div class="ld-copy">
+      <div class="ld-k">vi</div>
+      <h3>Every word it says is signed.</h3>
+      <p>Each reply is signed with ML-DSA-65 (FIPS 204) and every hourly Bowl payout with SLH-DSA (FIPS 205). Paste one into <a href="/verify">/verify</a> and your browser checks it: not one character can change without the check failing, and the payout receipts are matched against the Bowl on-chain.</p>
+    </div>
+    <div class="panel ld-demo">
+      <div class="ph"><span>reply receipt</span><span id="qsState">·</span></div>
+      <pre class="ld-receipt" id="qReceipt" aria-label="A signed reply being verified, then tampered with and rejected"></pre>
+    </div>
+  </div>
+
+  <div class="qtable" role="table" aria-label="What each post-quantum piece protects">
+    <div role="row" class="qh"><span role="columnheader">piece</span><span role="columnheader">guards</span><span role="columnheader">built on</span></div>
+    <div role="row"><b role="cell">quantum lock</b><span role="cell">moving a locked cat</span><span role="cell">Winternitz one-time signatures over keccak256, checked on-chain</span></div>
+    <div role="row"><b role="cell">reply receipts</b><span role="cell">what your cat said</span><span role="cell">ML-DSA-65 · FIPS 204 · lattice-based</span></div>
+    <div role="row"><b role="cell">epoch receipts</b><span role="cell">what the Bowl paid</span><span role="cell">SLH-DSA-SHA2-128s · FIPS 205 · hash-based</span></div>
+  </div>
+  <p class="mute qnote">Locking is opt-in: an unlocked cat is a normal ERC-721 you can list anywhere. Signing keys are pinned in the public GitHub README so you never have to trust this site alone.</p>
+</div></section>
+
+<!-- BOWL -->
+<section class="band obol" id="obol"><div class="wrap">
+  <div class="lbl">the bowl</div>
+  <h2>It pays for <i>its own thoughts.</i></h2>
+  <div class="ld-ability flip" data-play="obol" style="margin-top:8px">
+    <div class="ld-copy">
+      <p>Three streams of fees fall into one treasury on Elysium: 80% of every mint, all NFT royalties, and 40% of $SOUL creator fees (the other 60% builds out the Soul Cats ecosystem). Once an hour the Bowl feeds every cat: 40% split evenly, 60% to the cats that worked hardest.</p>
+      <div class="kv ld-kv">
+        <div><span>in the Bowl</span><b id="oBal">·</b></div>
+        <div><span>paid to compute</span><b id="oPaid">·</b></div>
+        <div><span>last epoch</span><b id="oLast">·</b></div>
+      </div>
+      <p class="mute" style="font-size:13px">Numbers are read live from the contract. The keeper can post epochs but can't withdraw; the project owner can, and every withdrawal is public on-chain.</p>
+    </div>
+    <div class="panel ld-demo"><pre class="ld-flow" id="flow" aria-label="Fees falling into the Bowl and flowing out to the cats"></pre></div>
+  </div>
+</div></section>
+
+<!-- NEXT -->
+<section class="band" id="next"><div class="wrap">
+  <div class="lbl">still in the box</div>
+  <h2>Coming <i>next.</i></h2>
+  <div class="ld-next">
+    <div class="panel ld-card">
+      <pre id="nEye" aria-hidden="true"></pre>
+      <div class="ld-stampc">coming</div>
+      <h3>On-chain sight</h3>
+      <p class="redact" data-n="191" role="img" aria-label="Details under wraps"></p>
+    </div>
+    <div class="panel ld-card">
+      <pre id="nScroll" aria-hidden="true"></pre>
+      <div class="ld-stampc">coming</div>
+      <h3>Skills</h3>
+      <p class="redact" data-n="164" role="img" aria-label="Details under wraps"></p>
+    </div>
+    <div class="panel ld-card">
+      <pre id="nTrade" aria-hidden="true"></pre>
+      <div class="ld-stampc">coming</div>
+      <h3>Agentic trading</h3>
+      <p class="redact" data-n="197" role="img" aria-label="Details under wraps"></p>
+    </div>
+    <div class="panel ld-card">
+      <pre id="nCode" aria-hidden="true"></pre>
+      <div class="ld-stampc">coming</div>
+      <h3>Coding + development</h3>
+      <p class="redact" data-n="176" role="img" aria-label="Details under wraps"></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- CTA -->
+<section class="band end"><div class="wrap">
+  <div class="lbl">3,333 cats · 0.25 HYPE · post-quantum from block one · your box opens seconds after mint</div>
+  <h2>Open <i>the box.</i></h2>
+  <div class="ctas"><a class="btn pri" href="/mint">[ mint a cat ]</a><a class="btn" href="/den">[ go to your den ]</a></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div class="fcols">
+    <div><b>Soul Cats</b><a href="/mint">Mint</a><a href="/catroom">Catroom</a><a href="/den">Den</a><a href="/mint#traits">Traits</a><a href="/docs">Docs</a></div>
+    <div><b>Treasury</b><a href="#obol">The Bowl</a><a href="/mint#rules">Rules</a></div>
+    <div><b>Post-quantum</b><a href="/quantum">How it works</a><a href="/verify">Verify a receipt</a></div>
+    <div><b>Elysium</b><a href="https://elysium.kinetiq.xyz/docs/what-is-elysium">What is Elysium ↗</a></div>
+  </div>
+  <p style="margin-top:28px">Example conversations on this page are illustrations. Replies come from AI models and can be wrong. The contracts are unaudited. Never share a private key or seed phrase with a cat. Nothing here is investment advice.</p>
+</div></footer>
+
+<script type="module">import { asciiHeadings } from "/asciitext.js"; asciiHeadings();</script>
+<script type="module" src="/landing.js"></script>
+</body>
+</html>

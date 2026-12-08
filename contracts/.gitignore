@@ -1,0 +1,9 @@
+out/
+cache/
+broadcast/*/31337/
+.env
+seed.txt
+.env.mainnet
+seed-mainnet.txt
+seed-mainnet-2.txt
+seed*.txt

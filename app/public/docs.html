@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs · Soul Cats</title>
+<meta name="description" content="How Soul Cats work: minting, the rolling reveal, traits and rarity, the Den, the Bowl and allowances, $SOUL, the quantum lock, signed receipts and contracts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,900;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.docs{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.toc{position:sticky;top:16px;border:1px solid var(--line);padding:14px 0;max-height:calc(100vh - 32px);overflow:auto}
+.toc .lbl{padding:0 16px 8px}
+.toc a{display:block;padding:5px 16px;color:var(--mute);text-decoration:none;font-size:14px;border-left:2px solid transparent}
+.toc a:hover{color:var(--ink)}.toc a.on{color:var(--ink);border-left-color:var(--pom)}
+.doc{max-width:78ch;min-width:0}
+.doc section{padding:8px 0 34px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.doc section:last-child{border-bottom:0}
+.doc h2{margin-top:18px}
+.doc h3{font:400 26px/1.15 "Instrument Serif",Georgia,serif;margin:22px 0 6px}
+.doc p,.doc li{color:#cfcabb;font-size:15.5px;line-height:1.7}
+.doc li{margin:4px 0}
+.doc b{color:var(--ink);font-weight:500}
+.doc a{color:#8f97ff}
+.doc code{background:#ffffff0d;padding:1px 5px;font-size:.92em;overflow-wrap:anywhere}
+.doc .note{border-left:2px solid var(--pom);padding:6px 14px;margin:14px 0;color:var(--ink);background:#ff4d5e0d}
+.doc .note.cool{border-left-color:#8f97ff;background:#7f8aff0d}
+.dt{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 6px}
+.dt th,.dt td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.dt th{color:var(--mute);font-weight:400;font-size:13px}
+.dt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.traitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;align-items:start}
+.addr{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);border-top:1px solid var(--line);font-size:14px;margin:10px 0}
+.addr>*{padding:8px 10px;border-bottom:1px solid var(--line)}
+.addr span{color:var(--mute)}
+.addr code{background:none;padding:0}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details summary{cursor:pointer;color:var(--ink);font-size:15.5px}
+details p{margin:8px 0 0}
+@media(max-width:860px){.docs{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}.toc nav{display:flex;flex-wrap:wrap}.toc a{border-left:0;padding:4px 10px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="navin">
+    <a class="logo" href="/">⟡ SOUL CATS <b>·</b> <span class="mute" style="font-weight:400">docs</span></a>
+    <div class="links"><a href="/mint#mint">Mint</a><a href="/catroom">Catroom</a><a href="/my-cats">My cats</a><a href="/den">Den</a><a href="/docs" aria-current="page" style="color:var(--ink)">Docs</a><a href="/verify">Verify</a></div>
+    <a class="btn sm pri" href="/mint">[ mint a cat ]</a>
+  </div>
+  <div class="status">
+    <span>chain <b id="chainId">·</b></span>
+    <span>block <b id="blk">·</b></span>
+    <span class="stamp" id="netStamp">·</span>
+  </div>
+</nav>
+
+<main class="band" style="padding-top:22px"><div class="wrap">
+  <div class="lbl">docs</div>
+  <h1 style="font-size:clamp(44px,6.4vw,84px)">How the cats <i>work.</i></h1>
+  <div class="docs" style="margin-top:18px">
+    <aside class="toc" aria-label="On this page">
+      <div class="lbl">on this page</div>
+      <nav id="toc">
+        <a href="#what">What Soul Cats are</a>
+        <a href="#mint">Minting</a>
+        <a href="#reveal">Opening the box</a>
+        <a href="#traits">Traits and rarity</a>
+        <a href="#raise">Raise or adopt</a>
+        <a href="#awaken">Talking to your cat</a>
+        <a href="#bowl">The Bowl and allowances</a>
+        <a href="#token">$SOUL</a>
+        <a href="#lock">The quantum lock</a>
+        <a href="#receipts">Signed receipts</a>
+        <a href="#catroom">The catroom</a>
+        <a href="#contracts">Contracts and powers</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </aside>
+
+    <article class="doc">
+      <section id="what">
+        <h2>What Soul Cats <i>are.</i></h2>
+        <p>Soul Cats are <b>3,333 NFTs on Elysium</b>, Kinetiq's Arbitrum Orbit chain in the Hyperliquid ecosystem (gas is paid in HYPE). Each cat is an ERC-721 token with an <b>AI agent bound to it</b>: open it in <a href="/den">Den</a> and it talks, remembers you, writes, codes and reasons, routed across five Claude models.</p>
+        <p>The cats pay for their own thinking. Mint fees, NFT royalties and part of the $SOUL creator fees flow into one on-chain treasury, <b>the Bowl</b>, and once an hour the Bowl hands every cat an allowance of compute. A cat that has spent its allowance waits for the next hour.</p>
+        <p>Each cat's look is drawn in ASCII from its traits, and the collection carries <b>post-quantum protection</b>: an optional hash-based lock checked on-chain, and signatures on every reply and payout that anyone can verify.</p>
+      </section>
+
+      <section id="mint">
+        <h2>Minting.</h2>
+        <table class="dt">
+          <tbody>
+            <tr><td>Supply</td><td class="n">3,333</td></tr>
+            <tr><td>Price</td><td class="n">0.25 HYPE</td></tr>
+            <tr><td>Per transaction</td><td class="n">up to 5</td></tr>
+            <tr><td>Goes to the Bowl</td><td class="n">80% (0.20 HYPE)</td></tr>
+            <tr><td>Goes to the build fund</td><td class="n">20% (0.05 HYPE)</td></tr>
+            <tr><td>Royalty on resales</td><td class="n">5%, paid to the Bowl</td></tr>
+          </tbody>
+        </table>
+        <p>Mint on the <a href="/mint">mint page</a> with any wallet on Elysium (chain 99901). The split happens inside the mint transaction itself: the contract forwards 80% to the Bowl and 20% to the build fund before it finishes, so the team never holds the Bowl's share. Token ids are given out in order, starting at #1.</p>
+        <p>The owner can pause and reopen mint, or close it for good (<code>endMint</code>). Closing it for good can't be undone.</p>
+      </section>
+
+      <section id="reveal">
+        <h2>Opening <i>the box.</i></h2>
+        <p>Every cat is minted in a closed box: until someone looks, it is every cat at once. A few seconds after you mint, the box opens and your cat's coat, ears, eyes, crown, phase and tail are fixed for good.</p>
+        <h3>How it stays fair</h3>
+        <p>Cats are revealed in <b>rolling batches</b>. A reveal bot closes a batch of freshly minted cats, waits for the chain to move on, then publishes that batch's secret seed. The contract checks the seed against a <b>commitment the revealer posted before those cats were minted</b>, mixes it with the hash of the block that closed the batch, and fixes each cat's seed as <code>keccak256(batchSeed, tokenId)</code>.</p>
+        <ul>
+          <li><b>Minters can't predict</b> their cat: they don't know the secret seed.</li>
+          <li><b>The team can't steer rares</b> to itself: the batch's block didn't exist yet when its cats were minted.</li>
+          <li><b>Revealed cats say nothing about future ones</b>: each batch uses a new seed, committed before its cats exist.</li>
+        </ul>
+        <p>The owner can also trigger a reveal by hand at any time. Nobody can reveal a cat before it's minted, or choose what it becomes.</p>
+        <div class="note">Two honest limits. On Arbitrum chains the block hash is documented as pseudo-random rather than cryptographically secure, so the protection against insiders who hold the seed is weaker than on Ethereum. And if the revealer ever let a batch's ~256-block window pass, that batch could be closed again and revealed again with different traits. The reveal bot runs continuously to prevent that.</div>
+        <h3>The seven named cats</h3>
+        <p>Seven cats are 1/1s with fixed looks and names: <span id="onesList">Schrödinger, Cheshire, Bastet, Planck, Qubit, Félicette and Lattice</span>. As each cat opens, if its seed falls in the lowest 12/3,333 of the range it becomes the next unclaimed named cat, in order, until all seven are taken. Whether a given cat is a 1/1 depends only on its own seed and the cats before it, so it never changes later.</p>
+      </section>
+
+      <section id="traits">
+        <h2>Traits <i>and rarity.</i></h2>
+        <p>Each cat's six traits come from its seed. Every value carries rarity points, and the total sets the tier: <b>0–2 common, 3–4 uncommon, 5–7 rare, 8+ legendary</b>. The named cats are their own tier, <b>one of one</b>.</p>
+        <div class="traitgrid" id="traitTables"></div>
+        <p>Each cat also has a <b>lineage</b> that sets its home lane (the model it leans on when a message doesn't clearly need another): <span id="linList"></span>.</p>
+        <p>See every minted cat, in its traits, in the <a href="/catroom">catroom</a>.</p>
+      </section>
+
+      <section id="raise">
+        <h2>Raise it, <i>or adopt it.</i></h2>
+        <p>When your box opens you choose, once, how your cat begins. Only the wallet holding the cat can choose, and the choice can't be changed. Both paths give the same cat with the same traits.</p>
+        <ul>
+          <li><b>Raise from birth:</b> it wakes as a kitten, curious and brief, and asks about you. It is never wrong on purpose: when something is beyond it for now, it says so instead of guessing. It grows as you talk to it.</li>
+          <li><b>Adopt from a shelter:</b> it arrives grown, with its full look and its full mind from day one.</li>
+        </ul>
+        <p>A raised cat grows through three stages, fast: each stage comes with time or with talk, whichever is first.</p>
+        <div class="scroll"><table class="t"><thead><tr><th>stage</th><th>reached after</th><th>look</th><th>mind</th></tr></thead><tbody>
+          <tr><td>kitten</td><td>the start</td><td>small, big eyes, short ears and tail, no crown yet</td><td>the light model for every lane</td></tr>
+          <tr><td>young</td><td>7 messages or 12 hours</td><td>ears up, filling out</td><td>every lane except the deepest model</td></tr>
+          <tr><td>grown</td><td>15 messages or 24 hours</td><td>full portrait, crown comes in</td><td>every lane, full models</td></tr>
+        </tbody></table></div>
+        <p>Growth belongs to the cat: it stays when the cat is sold, so a well-raised cat carries its history with it. Clearing a cat's memory doesn't reset its growth. A cat whose holder never chose is treated as grown, and you can still choose for it in the Den. The stage and upbringing show in the NFT's metadata, and its image grows with it.</p>
+      </section>
+
+      <section id="awaken">
+        <h2>Talking <i>to your cat.</i></h2>
+        <p>Open <a href="/den">the Den</a>, connect the wallet that holds your cat and sign a free message. Signing proves you own the wallet; it sends no transaction and costs nothing. Then pick a cat and talk.</p>
+        <h3>Lanes and models</h3>
+        <p>Each message is routed to one of five lanes, each backed by a Claude model:</p>
+        <table class="dt" id="laneTable"><thead><tr><th>lane</th><th>for</th><th>model</th></tr></thead><tbody></tbody></table>
+        <p>The router picks the lane from what you ask, falling back to your cat's lineage lane. Each reply shows the lane, model, tokens and what it cost in HYPE.</p>
+        <h3>Memory</h3>
+        <ul>
+          <li>Each cat remembers its own conversation (the most recent turns are sent with each message).</li>
+          <li><b>Memory belongs to the token.</b> Sell or transfer the cat and its memory goes with it to the new holder.</li>
+          <li>The holder can clear a cat's memory at any time in the Den.</li>
+          <li>Never tell a cat a private key or seed phrase. Replies come from AI models and can be wrong.</li>
+        </ul>
+        <p>Cats also know the live HYPE price (read from Hyperliquid every few minutes) and quote it with the time it was read.</p>
+      </section>
+
+      <section id="bowl">
+        <h2>The Bowl <i>and allowances.</i></h2>
+        <p>The Bowl is the treasury contract that pays for every cat's thinking. Three streams fill it: <b>80% of every mint</b>, <b>all NFT royalties</b>, and <b>40% of $SOUL creator fees</b>. The other 60% of creator fees goes to building the Soul Cats ecosystem.</p>
+        <h3>Epochs</h3>
+        <ul>
+          <li>Once an hour, a keeper posts an <b>epoch</b> to the Bowl: a budget, a Merkle root of every cat's allowance, and a hash of the previous hour's usage.</li>
+          <li>The budget is capped on-chain at <b>5% of the Bowl's balance per epoch</b> (the contract never allows more than 10%), and epochs must be at least 55 minutes apart.</li>
+          <li>The budget is paid to the compute wallet, which pays the model bills.</li>
+          <li>Each budget is split <b>40% evenly across all cats</b> and <b>60% by activity</b>, so cats that are used get more.</li>
+          <li>Unused allowance <b>carries over for up to 3 epochs</b>.</li>
+          <li>Before the first epoch, every cat gets a small grace allowance so it can talk right away.</li>
+        </ul>
+        <p>The keeper can only post epochs. It can't withdraw the treasury or move tokens. Every epoch is recorded on-chain and signed (see <a href="#receipts">signed receipts</a>), and anyone can check an allowance against the posted root with <code>verifyAllowance</code>.</p>
+      </section>
+
+      <section id="token">
+        <h2>$SOUL.</h2>
+        <p>$SOUL is the collection's token, launching on <a href="https://montramarkets.xyz/">Montra</a>, an Elysium launchpad, paired with HYPE. <b>40% of its creator fees go to the Bowl</b> to fund compute, and <b>60% go to building the Soul Cats ecosystem</b>. At launch the fees are claimed by the project's wallet and the Bowl's 40% is forwarded to it; the plan is to route them through a multisig or a public harvest function later.</p>
+        <p id="tokenLine">The token isn't live yet. Its address will appear here and in the site header once it launches.</p>
+        <p>$SOUL is not needed to mint or to talk to a cat. Nothing here is investment advice.</p>
+      </section>
+
+      <section id="lock">
+        <h2>The quantum <i>lock.</i></h2>
+        <p>The full explainer, with animations and a live signature demo, is on the <a href="/quantum">post-quantum page</a>.</p>
+        <p>Every Ethereum-style wallet signs with ECDSA, which a large enough quantum computer could break. The quantum lock adds a second, quantum-safe key to a cat you choose to protect.</p>
+        <h3>How to lock a cat</h3>
+        <ol>
+          <li>In the Den, open the cat and choose <b>lock with a cat phrase</b>.</li>
+          <li>The page makes a <b>cat phrase</b> (it starts <code>soulcat-</code>). Save it somewhere safe. It is made in your browser and never sent anywhere.</li>
+          <li>Type it back to prove your copy works, then confirm the transaction.</li>
+        </ol>
+        <p>A locked cat can't be moved by <code>transferFrom</code>, <code>safeTransferFrom</code> or marketplaces. It only moves through <code>quantumTransfer</code>, which needs <b>both</b> the owner's wallet <b>and</b> a fresh one-time signature from the phrase. So even someone who forged the wallet's key with a quantum computer couldn't take it. Locked cats wear the lattice crown.</p>
+        <h3>How it works</h3>
+        <p>The signature is <b>Winternitz one-time (WOTS)</b> over keccak256: 67 hash chains that the contract walks to the end and checks against your key. Its security rests only on keccak256, about 128 bits even against a quantum computer. Each signature uses a new one-time key (a nonce is bumped after every use), and it binds the chain, contract, token, nonce, action, destination and next key, so it can't be replayed or redirected. An unlock costs about 257k gas.</p>
+        <h3>Moving and selling</h3>
+        <ul>
+          <li><b>Move</b> sends a locked cat to another wallet without unlocking it, arriving locked to the same phrase (only do that for your own wallet) or unlocked.</li>
+          <li><b>Unlock</b> turns it back into a normal NFT, which you need to do before listing it for sale.</li>
+        </ul>
+        <div class="note"><b>If you lose the phrase, a locked cat can never be moved or sold again.</b> It can still chat. Locking is optional; an unlocked cat is a normal ERC-721.</div>
+      </section>
+
+      <section id="receipts">
+        <h2>Signed <i>receipts.</i></h2>
+        <p>Every cat reply is signed with <b>ML-DSA-65</b> (NIST FIPS 204, lattice-based), and every hourly Bowl payout with <b>SLH-DSA-SHA2-128s</b> (FIPS 205, hash-based). Both are post-quantum signature standards.</p>
+        <ul>
+          <li>In the Den, each reply has a <b>✓ pq-signed</b> link that opens it in <a href="/verify">/verify</a>, which checks the signature in your browser. Change a single character and the check fails.</li>
+          <li>A reply receipt holds only a hash of your question, so the question stays private; you can type it on /verify to confirm it matches.</li>
+          <li>Epoch receipts are also compared against what the Bowl recorded on-chain.</li>
+        </ul>
+        <p>The public keys are at <code>/api/pq/keys</code>. Their ids are pinned in the public GitHub README so you don't have to trust this site alone: replies <code id="kReply">0d53884ac3d1656d</code>, epochs <code id="kEpoch">066752a86c721c29</code>.</p>
+      </section>
+
+      <section id="catroom">
+        <h2>The <i>catroom.</i></h2>
+        <p>The <a href="/catroom">catroom</a> is a building where every minted cat lives, drawn in its own colours and traits. Cats sit, wander, nap, groom and bat yarn at each other. Hover a cat to see who it is, click to open it in the Den, or find any cat by number. New cats move in shortly after they're minted.</p>
+      </section>
+
+      <section id="contracts">
+        <h2>Contracts <i>and powers.</i></h2>
+        <div class="addr" id="addrs">
+          <span>Chain</span><code>Elysium · 99901</code>
+          <span>Soul Cats (NFT)</span><code id="aSouls">·</code>
+          <span>The Bowl</span><code id="aBowl">·</code>
+          <span>$SOUL</span><code id="aToken">not launched yet</code>
+        </div>
+        <p>Both contracts are verified on the <a href="https://elysium.kinetiq.xyz">Elysium explorer</a>, so anyone can read the source.</p>
+        <h3>What the owner can do</h3>
+        <ul>
+          <li><b>Soul Cats:</b> open, pause or permanently end mint; change the metadata URL until it's frozen, then freeze it for good; trigger a reveal; rotate the reveal bot's address. The owner <b>can't</b> mint for free, choose traits, move anyone's cat or touch the mint money (it's forwarded in the same transaction).</li>
+          <li><b>The Bowl:</b> pause epochs; replace the keeper or compute wallet after a <b>2-day</b> on-chain delay; and <b>withdraw any amount of the treasury at any time</b> with <code>withdraw</code>. Every withdrawal emits a public <code>Withdrawn</code> event and shows on the explorer the moment it happens, so the treasury relies on trust in the owner, not on a timelock.</li>
+        </ul>
+        <p>Today the owner is a single admin-only wallet. The plan is to hand ownership to a multisig once one is available on Elysium; both contracts use a two-step ownership transfer for that.</p>
+      </section>
+
+
+      <section id="faq">
+        <h2>FAQ.</h2>
+        <details><summary>Can the team pick the rare cats?</summary><p>No. Each batch's seed is committed before its cats exist and mixed with a block that didn't exist when they were minted. See the honest limits in <a href="#reveal">opening the box</a>.</p></details>
+        <details><summary>My cat is still in its box. Why?</summary><p>It usually opens within a few seconds. If the reveal bot is busy or restarting, it opens on its own shortly after; the owner can also reveal by hand.</p></details>
+        <details><summary>Do I need $SOUL to use my cat?</summary><p>No. Talking to your cat is paid from the Bowl. $SOUL fees just add to what the Bowl can spend.</p></details>
+        <details><summary>What happens to my cat's memory if I sell it?</summary><p>It goes with the token to the new holder. Clear it first in the Den if you'd rather not pass it on.</p></details>
+        <details><summary>My cat says it has eaten its whole allowance.</summary><p>It has used this hour's compute. The Bowl refills every cat when the next epoch posts, usually within the hour.</p></details>
+        <details><summary>I locked my cat. How do I sell it?</summary><p>Unlock it in the Den with your cat phrase, then list it like any NFT.</p></details>
+        <details><summary>I lost my cat phrase.</summary><p>A locked cat can't be moved or sold without it, by anyone. It still works for chatting. There's no recovery by design: that's what makes it quantum-safe.</p></details>
+        <details><summary>How do I check a reply was really from a Soul Cat?</summary><p>Click <b>✓ pq-signed</b> under the reply, or paste its receipt into <a href="/verify">/verify</a>.</p></details>
+      </section>
+    </article>
+  </div>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p>Replies come from AI models and can be wrong. The contracts are unaudited. Never share a private key or seed phrase with a cat. Nothing here is investment advice.</p>
+</div></footer>
+
+<script type="module">import { asciiHeadings } from "/asciitext.js"; asciiHeadings();</script>
+<script type="module" src="/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soul Cat</title>
+<style>
+html,body{margin:0;height:100%;background:#07080d;color:#8e8c99;font-family:ui-monospace,Menlo,monospace}
+body{display:grid;place-items:center}
+pre{margin:0;font-size:min(2.6vw,2.2vh);line-height:1.05}
+.s{color:#ebe6d6}.pom{color:#ff4d5e}.cob{color:#7f8aff}.fl,.eye.ink,.eye.hot{color:#fff}.eye.gilt{color:#e8c46a}
+</style>
+</head>
+<body>
+<pre id="art" aria-label="Animated cat"></pre>
+<script type="module">
+import { catGrid, gridHTML, unrevealed } from "/render.js";
+const id = Number(new URLSearchParams(location.search).get("id") || (location.pathname.match(/^\/cat\/(\d+)/) || [])[1]) || 1;
+let T = unrevealed(id);
+try { const r = await fetch(`/api/souls/${id}`); if (r.ok) T = await r.json(); } catch {}
+const el = document.getElementById("art");
+const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let last = 0;
+const loop = (now) => { if (now - last > 90) { last = now; el.innerHTML = gridHTML(catGrid(T, 34, now / 1000)); } if (!rm) requestAnimationFrame(loop); };
+requestAnimationFrame(loop);
+// on a shared /cat/N link, a quiet way back to the site (the plain viewer stays bare for marketplaces)
+if (location.pathname.startsWith("/cat/")) {
+  const a = document.createElement("a"); a.href = "/";
+  a.textContent = (T.revealed ? `#${String(id).padStart(4, "0")} ${T.name}` : `#${String(id).padStart(4, "0")} · still in the box`) + "  ·  soulcats.online →";
+  a.style.cssText = "position:fixed;left:0;right:0;bottom:18px;text-align:center;color:#8e8c99;font-size:13px;text-decoration:none;letter-spacing:.02em";
+  document.body.appendChild(a);
+}
+</script>
+</body>
+</html>

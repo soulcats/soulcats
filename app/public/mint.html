@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mint · Soul Cats</title>
+<meta name="description" content="Mint a Soul Cat: an AI cat bound to an NFT on Elysium, with compute paid by the collection's own fees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,900;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<nav>
+  <div class="navin">
+    <a class="logo" href="/">⟡ SOUL CATS <b>·</b> <span class="mute" style="font-weight:400">mint</span></a>
+    <div class="links">
+      <a href="/">Home</a><a href="#mint">Mint</a><a href="#traits">Traits</a><a href="/catroom">Catroom</a><a href="/my-cats">My cats</a><a href="/den">Den</a><a href="#obol">Bowl</a><a href="/docs">Docs</a><a href="/verify">Verify</a>
+    </div>
+    <button class="sm" id="connect" type="button">[ connect wallet ]</button>
+  </div>
+  <div class="status">
+    <span>chain <b id="chainId">·</b></span>
+    <span>block <b id="blk">·</b></span>
+    <span class="hide">gas in <b>HYPE</b></span>
+    <span class="stamp" id="netStamp">·</span>
+    <span class="hide">$SOUL CA <b id="tokenCa">soon</b></span>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <pre id="scene" aria-label="An ASCII cat with an electron orbit, on a faint lattice with drifting qubits"></pre>
+  <h1>Mint a cat <i>that thinks.</i></h1>
+  <p>Soul Cats are ERC-721 agents on Elysium. Each cat routes across five Claude minds, keeps its own memory, and spends compute paid for by the fees the collection earns.</p>
+  <div class="ctas"><a class="btn pri" href="#mint">[ mint a cat ]</a><a class="btn" href="/den">[ go to your den ]</a></div>
+</header>
+
+<div class="rule" aria-hidden="true" id="r1"></div>
+
+<!-- MINT -->
+<section class="band" id="mint"><div class="wrap">
+  <div class="lbl">the mint</div>
+  <h2>Three thousand three hundred <i>and thirty-three cats.</i></h2>
+  <p class="mute">Every cat arrives in a closed box: alive but without an owner, that’s where you come in. A few seconds after you mint, the box opens, from a seed committed before your cat existed and a block that didn't exist yet, so nobody could know it in advance. That is when its coat, crown and phase are decided, and whether it is one of the seven named cats. Mint is paid in HYPE, and 80% goes straight into the Bowl to feed compute for your cat and many others.</p>
+  <div class="grid2" style="margin-top:26px">
+    <div class="panel card">
+      <div class="ph"><span>next cat</span><span id="nextId">·</span></div>
+      <pre id="nextArt"></pre>
+      <div class="traits"><div><span>status</span>in the box until reveal</div><div><span>traits</span>coat, ears, eyes, crown, phase, tail</div></div>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between;align-items:flex-end">
+        <div><div class="lbl">minted</div><div class="big"><span id="mintedN">·</span><span class="mute"> / 3,333</span></div></div>
+        <div style="text-align:right"><div class="lbl">price</div><div class="big">0.25 <span class="mute" style="font-size:.5em">HYPE</span></div></div>
+      </div>
+      <div class="meter"><i id="mintBar" style="width:0%"></i></div>
+      <div class="lbl" style="margin-bottom:18px" id="mintState">·</div>
+      <div class="row">
+        <div class="qty"><button type="button" id="qm" aria-label="One fewer">−</button><output id="qn">1</output><button type="button" id="qp" aria-label="One more">+</button></div>
+        <button class="pri" id="mintBtn" type="button">[ mint · <span id="tot">0.25</span> HYPE ]</button>
+      </div>
+      <div class="split">
+        <div><span>→ Bowl (compute)</span><span class="bar"><i style="width:80%"></i></span><em id="sObol">0.200 HYPE</em></div>
+        <div><span>→ build fund</span><span class="bar"><i style="width:20%"></i></span><em id="sBuild">0.050 HYPE</em></div>
+        <div><span>royalty, later</span><span class="bar"><i style="width:5%"></i></span><em>5% → Bowl</em></div>
+      </div>
+      <div id="log" role="log" aria-live="polite"><div>&gt; connect a wallet to mint.</div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- TRAITS -->
+<section class="band" id="traits" style="padding-top:0"><div class="wrap">
+  <div class="lbl">the traits</div>
+  <h2>Seven are named. <i>The rest are traits.</i></h2>
+  <p class="mute">When the box opens, every cat gets six traits from fixed odds: a coat, ears, eyes, a crown, a quantum phase and a tail. Rarer traits add points. Seven become named cats with eyes and a crown no other cat can have. Which cats they turn out to be is decided by each cat's seed as it opens.</p>
+  <div class="mine ones" id="ones"></div>
+  <div class="grid2" style="margin-top:28px">
+    <div class="panel card">
+      <div class="ph"><span>look up a cat</span><span id="peekId">·</span></div>
+      <pre id="peekArt"></pre>
+      <div class="traits" id="peekTraits"></div>
+      <form class="in" id="peekForm"><span>#</span><input id="peekIn" type="number" inputmode="numeric" min="1" max="3333" value="1" aria-label="Token id, 1 to 3333"><button type="submit">[ look ]</button></form>
+      <div class="note err hidden" id="peekErr" style="padding:0 14px 10px"></div>
+    </div>
+    <div>
+      <div class="lbl" id="tiersLbl">rarity counts appear as cats open</div>
+      <div class="tiers" id="tiers" style="margin:10px 0 22px"></div>
+      <div class="scroll"><table class="t"><thead><tr><th>trait</th><th>roll</th><th style="text-align:right">odds</th><th style="text-align:right">points</th></tr></thead><tbody id="odds"></tbody></table></div>
+      <p class="mute" style="font-size:13px">Tier is the sum of points: 0–1 common, 2–3 uncommon, 4–5 rare, 6 or more legendary.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- AWAKEN DOORWAY -->
+<section class="band" id="awaken" style="padding-top:0"><div class="wrap">
+  <div class="panel door">
+    <pre id="awakenArt" aria-hidden="true"></pre>
+    <div>
+      <div class="lbl">the den</div>
+      <h2>Your cat is in the box. <i>Wake it.</i></h2>
+      <p class="mute">Sign in with the wallet that holds it and the cat opens its eyes. Every message is routed to the right mind, metered against its allowance from the Bowl, and remembered.</p>
+      <div class="ctas" style="justify-content:flex-start"><a class="btn pri" href="/den">[ go to your den ]</a></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- BOWL -->
+<section class="band obol" id="obol"><div class="wrap">
+  <div class="lbl">the bowl</div>
+  <h2>Every fee feeds <i>a thought.</i></h2>
+  <p class="mute">Three streams fill one treasury on Elysium. Each epoch the Bowl feeds every cat a base allowance, plus a share weighted by how much that cat actually works.</p>
+  <div class="og">
+    <div>
+      <div class="row" style="gap:36px;align-items:flex-end">
+        <div><div class="lbl">in the bowl</div><div class="big" style="font-size:clamp(52px,7vw,88px)"><span id="obolBal">·</span><span style="font-size:.4em"> HYPE</span></div></div>
+        <div><div class="lbl">paid to compute, all time</div><div class="big" id="obolPaid">·</div></div>
+      </div>
+      <div class="split" style="margin-top:26px">
+        <div><span>$SOUL creator fees</span><span class="bar"><i style="width:40%"></i></span><em>40% in</em></div>
+        <div><span>NFT royalties</span><span class="bar"><i style="width:100%"></i></span><em>100% in</em></div>
+        <div><span>mint</span><span class="bar"><i style="width:80%"></i></span><em>80% in</em></div>
+      </div>
+      <div class="lbl" style="margin-top:22px">paid out per epoch</div>
+      <div class="split">
+        <div><span>base allowance</span><span class="bar"><i style="width:40%"></i></span><em>40%</em></div>
+        <div><span>activity share</span><span class="bar"><i style="width:60%"></i></span><em>60%</em></div>
+      </div>
+    </div>
+    <div class="panel ledger">
+      <div class="ph"><span>recent epochs</span><span>1 epoch = 1 hour</span></div>
+      <div class="scroll"><table><thead><tr><th>epoch</th><th>budget</th><th>posted</th><th>receipt</th></tr></thead><tbody id="ledger"><tr><td colspan="4">no epochs yet</td></tr></tbody></table></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- MINDS -->
+<section class="band" id="minds"><div class="wrap">
+  <div class="lbl">the lanes</div>
+  <h2>A cat borrows the right mind <i>for each thought.</i></h2>
+  <p class="mute">Each lineage leans toward a lane, but every cat can use all five. These are the models each lane runs on right now.</p>
+  <div class="scroll" style="margin-top:18px"><table class="t">
+    <thead><tr><th>lane</th><th>for</th><th>model</th><th>lineage</th></tr></thead>
+    <tbody id="laneTable"></tbody>
+  </table></div>
+</div></section>
+
+<!-- RULES -->
+<section class="band" id="rules" style="padding-top:0"><div class="wrap">
+  <div class="lbl">bounded by code</div>
+  <h2>The keeper counts. <i>It cannot take.</i></h2>
+  <div class="rules" id="rulesGrid"></div>
+</div></section>
+
+<!-- BUILD -->
+<section class="band" id="build" style="padding-top:0"><div class="wrap">
+  <div class="lbl">builders</div>
+  <h2>Read it yourself.</h2>
+  <p class="mute">Everything that moves money is a contract on Elysium. Check it on the explorer.</p>
+  <div class="panel" style="margin-top:22px"><div class="scroll"><table class="t netlist"><tbody id="netTable"></tbody></table></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div class="fcols">
+    <div><b>Soul Cats</b><a href="#mint">Mint</a><a href="/den">Den</a><a href="#minds">Lanes</a></div>
+    <div><b>Treasury</b><a href="#obol">The Bowl</a><a href="#rules">Rules</a></div>
+    <div><b>Elysium</b><a href="https://elysium.kinetiq.xyz/docs/what-is-elysium">What is Elysium ↗</a><a href="https://elysium.kinetiq.xyz/docs/building-on-elysium">Building ↗</a></div>
+  </div>
+  <p style="margin-top:28px">The contracts are unaudited. Agent replies are generated by AI models and can be wrong. Never share a private key or seed phrase with a cat. Nothing here is investment advice.</p>
+</div></footer>
+
+<script type="module">import { asciiHeadings } from "/asciitext.js"; asciiHeadings();</script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My cats · Soul Cats</title>
+<meta name="description" content="All your Soul Cats in one room. Click one to talk to it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,900;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);min-height:calc(100vh - 200px)}
+.home.closed{grid-template-columns:minmax(0,1fr) 0}
+.home.closed .drawer{display:none}
+.roomwrap{position:relative;overflow:hidden;border-right:1px solid var(--line);min-height:560px;user-select:none;-webkit-user-select:none}
+.home.closed .roomwrap{border-right:0}
+#roomBg{position:absolute;inset:0;margin:0;font:400 13px/1.05 "JetBrains Mono",monospace;color:#ebe6d61f;white-space:pre;pointer-events:none}
+#roomBg .wl{color:#ebe6d624}#roomBg .fr{color:#8e8c99}#roomBg .sk{color:#7f8aff}#roomBg .mn{color:#e8c46a}#roomBg .bb{color:#8e8c9999}
+#roomBg .rug{color:#7f8aff38}#roomBg .bowl{color:#8e8c99}#roomBg .hy{color:#7f8aff}#roomBg .yn{color:#ff4d5e}#roomBg .bx{color:#e8a25a99}#roomBg .pl{color:#5fae7a}
+.rhead{position:absolute;left:18px;top:14px;z-index:400;pointer-events:none}
+.rhead .lbl{margin:0}
+.rhead h2{font-size:clamp(28px,4vw,40px);margin:2px 0 0}
+#shareAll{position:absolute;right:16px;top:12px;z-index:401;min-height:32px;font-size:12px;padding:0 10px}
+.rhint{position:absolute;right:18px;top:52px;text-align:right;z-index:400;font-size:12px;color:var(--mute);pointer-events:none}
+.rc{position:absolute;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-height:0;transform:translate(-50%,-100%)}
+.rc:hover,.rc:focus-visible{background:transparent;color:inherit}
+.rc pre{margin:0;font:700 8px/1.05 "JetBrains Mono",monospace;color:var(--mute);white-space:pre;transition:filter .2s}
+.rc pre .s{color:var(--ink)}
+.rc:hover pre,.rc:focus-visible pre{filter:brightness(1.35)}
+.rc .tag{font-size:11px;color:var(--mute);margin-top:2px;white-space:nowrap;padding:1px 6px;border:1px solid transparent}
+.rc[aria-pressed=true] .tag{color:var(--ink);border-color:var(--pom)}
+.rc .shadow{position:absolute;bottom:14px;width:60%;height:6px;border-radius:50%;background:#00000066;z-index:-1}
+.rc .fx{position:absolute;left:50%;top:-6px;pointer-events:none}
+.rc .zz{position:absolute;color:#8f97ff;font-size:12px;animation:zz 2.4s linear infinite;opacity:0}
+.rc .zz:nth-child(2){animation-delay:.8s}.rc .zz:nth-child(3){animation-delay:1.6s}
+@keyframes zz{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(18px,-34px);opacity:0}}
+.rc .heart{position:absolute;color:var(--pom);font-size:15px;animation:heart 1.5s ease-out forwards}
+@keyframes heart{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-60px) scale(1.15);opacity:0}}
+.bubble{position:absolute;top:-8px;left:50%;transform:translate(-50%,-100%);width:max-content;max-width:220px;background:var(--bg2);border:1px solid var(--line2);color:var(--ink);font-size:12px;line-height:1.4;padding:6px 9px;text-align:left;white-space:normal;pointer-events:none;animation:pop .18s ease-out}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--bg2);border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);transform:translateX(-50%) rotate(45deg)}
+.bubble.think{color:var(--mute)}
+@keyframes pop{from{transform:translate(-50%,-100%) scale(.85);opacity:0}to{transform:translate(-50%,-100%) scale(1);opacity:1}}
+.drawer{display:flex;flex-direction:column;min-height:0;max-height:calc(100vh - 160px);position:sticky;top:0;overflow:auto}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dhead pre{margin:0;font:700 5px/1.05 "JetBrains Mono",monospace;color:var(--mute)}
+.dhead pre .s{color:var(--ink)}
+.dhead h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:28px;margin:0;line-height:1.05}
+.dhead small{color:var(--mute);font-size:12px}
+.dhead .x{min-height:34px;padding:0 10px;font-size:13px}
+.dinfo{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.dinfo .lbl{margin:0}
+.dinfo .meter{margin:4px 0 2px}
+.dinfo .row{gap:8px}.dinfo .row .btn,.dinfo .row button{min-height:34px;font-size:13px;padding:0 10px}
+.drawer #msgs{flex:1 0 auto;max-height:none;min-height:220px}
+.m.petted .t{color:var(--mute);font-style:italic}
+.pqok{color:#8f97ff;text-decoration:none}.pqok:hover{text-decoration:underline}
+.gatewrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:center;padding:clamp(18px,4vw,48px)}
+.gatewrap pre{margin:0;font-size:8.5px;line-height:1.05;color:var(--mute);text-align:center}
+.gatewrap pre .s{color:var(--ink)}
+.gatewrap h2{font-size:clamp(40px,6vw,72px)}
+@media(max-width:900px){
+  .home,.home.closed{grid-template-columns:minmax(0,1fr)}
+  .roomwrap{border-right:0;min-height:540px}
+  .rhint{top:74px;left:18px;right:auto;text-align:left;font-size:11px}
+  .drawer{border-top:1px solid var(--line);max-height:none;position:static}
+  .drawer #msgs{max-height:380px}
+  .gatewrap{grid-template-columns:minmax(0,1fr)}
+  .rc pre{font-size:6px}
+  .rhead h2{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){.rc .zz,.rc .heart{animation:none;display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="navin">
+    <a class="logo" href="/">⟡ SOUL CATS <b>·</b> <span class="mute" style="font-weight:400">my cats</span></a>
+    <div class="links"><a href="/mint#mint">Mint</a><a href="/catroom">Catroom</a><a href="/my-cats" aria-current="page" style="color:var(--ink)">My cats</a><a href="/den">Den</a><a href="/docs">Docs</a></div>
+    <button class="sm hidden" id="signOut" type="button">[ sign out ]</button>
+    <button class="sm" id="wallet" type="button">[ connect wallet ]</button>
+  </div>
+  <div class="status">
+    <span>chain <b id="chainId">·</b></span>
+    <span>block <b id="blk">·</b></span>
+    <span class="stamp" id="netStamp">·</span>
+    <span class="hide">$SOUL CA <b id="tokenCa">soon</b></span>
+  </div>
+</nav>
+
+<main class="band" style="padding-top:22px">
+  <div class="wrap">
+
+    <!-- before sign-in -->
+    <div class="panel gatewrap" id="gate">
+      <pre id="gateArt" aria-hidden="true"></pre>
+      <div>
+        <div class="lbl">my cats</div>
+        <h2>Come <i>home.</i></h2>
+        <p class="mute" id="gateMsg">Connect the wallet that holds your cats and sign a free message. They're all waiting in one room. It costs nothing and sends no transaction.</p>
+        <div class="row"><button class="pri" id="enterBtn" type="button">[ go in ]</button><a class="btn" href="/mint#mint">[ mint a cat ]</a></div>
+      </div>
+    </div>
+
+    <!-- the room -->
+    <div class="panel home closed hidden" id="home">
+      <section class="roomwrap" id="room" aria-label="Your cats in their room. Choose one to talk to it.">
+        <pre id="roomBg" aria-hidden="true"></pre>
+        <div class="rhead"><div class="lbl" id="roomCount">·</div></div>
+        <div id="cats"></div>
+        <button type="button" class="sm" id="shareAll">[ share my cats ]</button>
+        <div class="rhint" id="roomHint">click a cat to talk · double-click to pet</div>
+      </section>
+
+      <aside class="drawer" id="drawer" aria-label="Talking to a cat">
+        <div class="dhead">
+          <pre id="dArt" aria-hidden="true"></pre>
+          <div><small id="dNo">·</small><h3 id="dName">·</h3><small id="dStage">·</small></div>
+          <button class="x" id="dClose" type="button" aria-label="Close">[ × ]</button>
+        </div>
+        <div class="dinfo">
+          <div>
+            <div class="lbl">allowance right now</div>
+            <div class="meter"><i id="allowBar" style="width:0%"></i></div>
+            <div style="font-size:13px"><b id="allowTxt">·</b> <span class="mute">HYPE left · refills each epoch</span></div>
+          </div>
+          <div class="grow" id="grow" aria-live="polite"></div>
+          <div class="row"><button type="button" id="petBtn">[ pet ]</button><button type="button" id="shareBtn">[ share on X ]</button><a class="btn pri" id="awakenLink" href="/den">[ open in the den ↗ ]</a></div>
+        </div>
+        <div id="msgs" aria-live="polite"></div>
+        <div class="sugg" id="sugg"></div>
+        <form class="in" id="chatForm"><span>&gt;</span><input id="chatIn" autocomplete="off" maxlength="2000" placeholder="say something" aria-label="Message to your cat"><button class="pri" type="submit" id="sendBtn">[ send ]</button></form>
+      </aside>
+    </div>
+
+    <p class="note">Replies come from AI models and can be wrong. Never share a private key or seed phrase with a cat. Its memory moves with the NFT if you sell it.</p>
+  </div>
+</main>
+
+<script type="module">import { asciiHeadings } from "/asciitext.js"; asciiHeadings();</script>
+<script type="module" src="/mycats.js"></script>
+</body>
+</html>

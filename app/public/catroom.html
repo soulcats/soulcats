@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The catroom · Soul Cats</title>
+<meta name="description" content="Every minted Soul Cat, living in one ASCII building on Elysium: napping, wandering, grooming and playing with yarn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,900;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.cr-head{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.cr-head p{margin:0;color:var(--mute);max-width:62ch}
+.cr-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cr-tools input{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line2);min-height:44px;padding:0 12px;width:150px}
+#findMsg{color:var(--mute);font-size:13px;min-height:1.2em;margin:-8px 0 12px}
+#tally{color:var(--mute);font-size:13px}
+.building{border:1px solid var(--line);background:var(--bg2);padding:10px 0 0;position:relative}
+.roof{margin:0 8px 6px;color:var(--mute);font-size:13px;line-height:1.15;white-space:pre;overflow:hidden;user-select:none}
+#room{padding:0 8px;user-select:none}
+.floor{margin:0;font-size:13px;line-height:1.15;white-space:pre;overflow:hidden;color:var(--ink)}
+.floor .fg{color:var(--ink)}.floor .wh{color:#fff}.floor .am{color:#e8a25a}.floor .pm{color:var(--pom)}.floor .cb{color:#8f97ff}
+.floor .gi{color:#e8c46a}.floor .vd{color:#6b6c88}.floor .gh{color:#6f78d6}.floor .ghost{color:#4d57c066}
+.floor .dim{color:var(--mute)}.floor .line{color:var(--line2)}.floor .hl{color:var(--pom)}
+#empty{padding:40px 16px;text-align:center;color:var(--mute)}
+#tip{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--line2);padding:8px 10px;font-size:13px;line-height:1.5;pointer-events:none;max-width:300px}
+#tip b{font-weight:500}#tip span{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:13px;margin-top:14px}
+.legend b{font-weight:500;color:var(--ink)}
+@media(max-width:600px){.floor,.roof{font-size:11px}.cr-tools input{width:120px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="navin">
+    <a class="logo" href="/">⟡ SOUL CATS <b>·</b> <span class="mute" style="font-weight:400">catroom</span></a>
+    <div class="links"><a href="/mint#mint">Mint</a><a href="/catroom" aria-current="page" style="color:var(--ink)">Catroom</a><a href="/my-cats">My cats</a><a href="/den">Den</a><a href="/docs">Docs</a><a href="/verify">Verify</a></div>
+    <a class="btn sm pri" href="/mint">[ mint a cat ]</a>
+  </div>
+  <div class="status">
+    <span>chain <b id="chainId">·</b></span>
+    <span>block <b id="blk">·</b></span>
+    <span class="stamp" id="netStamp">·</span>
+  </div>
+</nav>
+
+<main class="band" style="padding-top:22px"><div class="wrap">
+  <div class="lbl">the catroom</div>
+  <h1 style="font-size:clamp(44px,6.4vw,84px)">Every cat, <i>at home.</i></h1>
+  <div class="cr-head">
+    <p>Every minted Soul Cat lives here, in its own coat, eyes, ears, crown and phase. They nap, wander, groom and bat yarn at each other. Hover a cat to see who it is; click to talk to it.</p>
+    <form class="cr-tools" id="findForm" role="search">
+      <input id="findIn" type="text" inputmode="numeric" placeholder="cat #" aria-label="Find a cat by number">
+      <button type="submit">[ find ]</button>
+    </form>
+  </div>
+  <p id="findMsg" role="status"></p>
+  <div class="building">
+    <pre class="roof" id="roof" aria-hidden="true"></pre>
+    <div id="room" aria-live="off"></div>
+    <div id="empty" hidden>No cats live here yet. The first one moves in the moment it's minted. <a href="/mint">Mint one →</a></div>
+  </div>
+  <div class="legend">
+    <span id="tally"></span>
+    <span><b>✦</b> one of the seven named cats</span>
+    <span><b>[ ]</b> still in its box</span>
+    <span><b>@~</b> yarn</span>
+  </div>
+</div></main>
+
+<div id="tip" hidden></div>
+<script type="module">import { asciiHeadings } from "/asciitext.js"; asciiHeadings();</script>
+<script type="module" src="/catroom.js"></script>
+</body>
+</html>

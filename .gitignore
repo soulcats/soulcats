@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+seed*.txt
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+__pycache__/
+.DS_Store

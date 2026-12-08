@@ -1,0 +1,15 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
+evm_version = "cancun"   # Elysium runs ArbOS 61 (Cancun opcodes, no blob txs). If a deploy hits an invalid opcode, try "paris".
+optimizer = true
+optimizer_runs = 200
+
+[rpc_endpoints]
+elysium_testnet = "https://testnet-rpc.elysium.kinetiq.xyz"
+elysium = "${ELYSIUM_RPC_URL}"
+
+[fmt]
+line_length = 120
