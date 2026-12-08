@@ -49,6 +49,8 @@ function style() {
 .pg .soonbox b{color:var(--ink);font-weight:500}
 .pg .busy::after{content:" ⋯";animation:pgdots 1s steps(3) infinite}
 @keyframes pgdots{0%{opacity:.3}50%{opacity:1}}
+.pg.embedded .pghead,.pg.embedded .tabs{display:none}
+.pg.embedded .body{min-height:460px}
 @media(max-width:900px){.pg .body{grid-template-columns:minmax(0,1fr)}.pg .list{border-right:0;border-bottom:1px solid var(--line);max-height:220px}}`;
   document.head.appendChild(s);
 }
@@ -66,14 +68,20 @@ export function createPlayground(root, ctx) {
   style();
   const P = { root, ctx, id: null, items: [], tab: "notes", sel: {}, busy: false };
   root.classList.add("pg");
+  if (ctx.embedded) root.classList.add("embedded"); // the Den's dock picks the tool instead of the tabs
   root.innerHTML = `<div class="pghead"><div><div class="lbl">playground</div><h3>Work with <i>your cat.</i></h3></div><span class="mute" style="font-size:12px" id="pgSaved"></span></div>
     <div class="tabs" role="tablist" aria-label="Playground tools"></div><div class="body" role="tabpanel"></div>`;
   const tabs = root.querySelector(".tabs"), body = root.querySelector(".body");
   P.call = (path, opts) => api(`/api/souls/${P.id}/playground${path}`, opts);
   P.of = (kind) => P.items.filter((x) => x.kind === kind);
   P.upsert = (item) => { const i = P.items.findIndex((x) => x.id === item.id); if (i >= 0) P.items[i] = item; else P.items.unshift(item); };
-  P.flash = (t) => { const el = root.querySelector("#pgSaved"); el.textContent = t; clearTimeout(P.ft); P.ft = setTimeout(() => (el.textContent = ""), 2200); };
+  P.flash = (t) => { ctx.onFlash?.(t); const el = root.querySelector("#pgSaved"); el.textContent = t; clearTimeout(P.ft); P.ft = setTimeout(() => (el.textContent = ""), 2200); };
+  let lastTab = null;
   P.render = () => {
+    // tell the host which tool is showing (when something switched it, like "save as note") and how many items each holds
+    if (lastTab && lastTab !== P.tab) ctx.onTab?.(P.tab);
+    lastTab = P.tab;
+    ctx.onCounts?.(Object.fromEntries(TOOLS.filter((t) => t.kind).map((t) => [t.id, P.of(t.kind).length])));
     tabs.innerHTML = TOOLS.map((t) => `<button type="button" role="tab" data-tab="${t.id}" aria-selected="${t.id === P.tab}" class="${t.soon ? "soon" : ""}" ${t.soon ? 'title="coming soon"' : ""}>${esc(t.label)}${t.kind ? `<span class="count">${P.of(t.kind).length || ""}</span>` : t.soon ? '<span class="count">soon</span>' : ""}</button>`).join("");
     const tool = TOOLS.find((t) => t.id === P.tab);
     if (tool.soon) { body.innerHTML = `<div class="soonbox"><b>${esc(tool.label)}</b> is coming to the playground. ${esc(tool.blurb)}</div>`; return; }
@@ -88,6 +96,7 @@ export function createPlayground(root, ctx) {
     },
     async saveNote(title, text) { const r = await P.call("", { method: "POST", body: JSON.stringify({ kind: "note", title, body: text }) }); P.upsert(r.item); P.tab = "notes"; P.sel.note = r.item.id; P.render(); P.flash("saved to notes ✓"); return r.item; },
     async saveFile(name, text) { const r = await P.call("", { method: "POST", body: JSON.stringify({ kind: "file", title: name, body: text }) }); P.upsert(r.item); P.tab = "code"; P.sel.file = r.item.id; P.render(); P.flash("saved to code ✓"); return r.item; },
+    open(tab) { if (P.tab !== tab || !body.innerHTML) { P.tab = tab; P.render(); } },
     show(tab) { P.tab = tab; P.render(); root.scrollIntoView({ behavior: "smooth", block: "start" }); }
   };
 }

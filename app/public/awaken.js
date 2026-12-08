@@ -4,6 +4,7 @@ import { $, esc, fmt, short, pad4, api, session, connect, signIn, onAccountChang
 import * as pq from "/pq.js";
 import { shareCats } from "/share.js";
 import { createPlayground } from "/playground.js";
+import { createDen } from "/den.js";
 
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DEMO = !!window.SOULCATS_DEMO || new URLSearchParams(location.search).has("demo");
@@ -52,7 +53,20 @@ $("#signOut").addEventListener("click", () => { session.clear(); showGate("Signe
 onAccountChange(() => showGate("Wallet changed. Sign in again to wake the cats it holds."));
 
 // ------------------------------------------------------------------ playground
+const PLAY = ["notes", "code", "research", "trading"];
+const den = createDen({
+  dock: $("#dock"), stage: $("#stage"),
+  pages: { cat: $("#pageCat"), grow: $("#pageGrow"), lock: $("#pageLock"), ...Object.fromEntries(PLAY.map((k) => [k, $("#playground")])) },
+  onShow: (id) => { if (PLAY.includes(id)) pg.open(id); }
+});
 const pg = createPlayground($("#playground"), {
+  embedded: true,
+  onTab: (tab) => den.go(tab),
+  onFlash: (t) => den.toast(t),
+  onCounts: (n) => {
+    const pl = (k, w) => `${k || "no"} ${w}${k === 1 ? "" : "s"}`;
+    den.status("notes", pl(n.notes, "note")); den.status("code", pl(n.code, "file")); den.status("research", pl(n.research, "answer"));
+  },
   onAllowance: (a, g) => setAllowance(a, g),
   catName: () => { const s = st.souls.find((x) => x.id === st.cur); return s?.revealed ? s.name : s ? `cat #${pad4(s.id)}` : "your cat"; },
   chat: (text, prefill) => {
@@ -123,6 +137,9 @@ async function selectSoul(id) {
   $("#soulName").textContent = T.revealed ? T.name : "Unobserved";
   $("#soulLin").textContent = T.revealed ? `lineage · ${T.lin}` : "undetermined until someone looks";
   $("#soulTraits").innerHTML = traitRows(T);
+  renderChips(T);
+  den.status("cat", T.revealed ? T.tier : "in the box");
+  tradingStatus(id);
   $("#metaLink").href = `/api/meta/${id}`;
   showLane(T.lane);
   renderGrowth(T);
@@ -140,21 +157,56 @@ async function selectSoul(id) {
   if (!matchMedia("(max-width:760px)").matches) $("#chatIn").focus({ preventScroll: true });
 }
 
+/** Little badges under the name: everything about the cat at a glance. */
+function renderChips(T) {
+  const g = T.growth, L = T.pq || {};
+  const chip = (k, v, hot) => `<span${hot ? ' class="hot"' : ""}>${k} <b>${esc(v)}</b></span>`;
+  $("#chips").innerHTML = T.revealed ? [
+    chip("rarity", T.tier, T.tier !== "common" && T.tier !== "uncommon"),
+    chip("stage", g?.stage || "grown"),
+    chip("mind", T.lane),
+    chip("lock", L.locked ? "locked" : "off", L.locked)
+  ].join("") : chip("status", "in the box");
+}
+async function tradingStatus(id) {
+  den.status("trading", "·");
+  try {
+    const s = await api(`/api/souls/${id}/trading`);
+    if (st.cur !== id) return;
+    den.status("trading", !s.enabled ? "off" : s.status === "Pending" ? "needs USDC" : s.dryRun ? "practice" : s.status === "Live" ? "live" : String(s.status || "on").toLowerCase());
+  } catch { den.status("trading", "off"); }
+}
+// pet the cat: little purrs float up from wherever you click
+$("#soulArt").addEventListener("click", (e) => {
+  if (!st.T) return;
+  const box = $("#purrs"), r = $("#soulArt").getBoundingClientRect();
+  const words = st.T.revealed ? (st.T.growth?.stage === "kitten" ? ["mew", "♥", "mrrp"] : ["prrr", "♥", "mrrow", "purr"]) : ["?", "…"];
+  for (let i = 0; i < 3; i++) {
+    const sp = document.createElement("span"); sp.textContent = words[Math.floor(Math.random() * words.length)];
+    sp.style.left = (e.clientX - r.left + (i - 1) * 14) + "px"; sp.style.top = (e.clientY - r.top - 6) + "px";
+    sp.style.setProperty("--dx", `${(Math.random() - .5) * 50}px`); sp.style.animationDelay = i * 120 + "ms";
+    box.appendChild(sp); setTimeout(() => sp.remove(), 2000 + i * 120);
+  }
+});
+
 // ------------------------------------------------------------------ upbringing and growth
 function renderGrowth(T) {
   const el = $("#grow");
-  if (!T.revealed) { el.innerHTML = ""; return; }
+  den.attention("grow", T.revealed && !T.growth?.path);
+  den.status("grow", !T.revealed ? "in the box" : !T.growth?.path ? "awaken it!" : T.growth.stage);
+  if (!T.revealed) { el.innerHTML = `<p class="mute">Still in the box. Once it opens, you choose here how it begins.</p>`; return; }
   if (!T.growth?.path) {
     el.innerHTML = `<div class="lbl">how does it begin?</div><p class="mute" style="margin:4px 0 10px;font-size:13px">Choose once. Until you do, ${esc(T.name)} is treated as grown.</p>${choiceHTML(true)}<p class="upb-msg" id="growMsg" role="status"></p>`;
     drawChoice(el, T, performance.now() / 1000);
     bindChoice(el, st.cfg, T.id, (g, path) => {
       st.T = { ...st.T, growth: g, age: g.age }; st.wokeAt = performance.now();
-      renderGrowth(st.T); showLane(st.T.lane); refreshMini(st.T);
+      renderGrowth(st.T); showLane(st.T.lane); refreshMini(st.T); renderChips(st.T);
       addMsg("s", path === "born" ? `${T.name} curls up small, blinks big eyes at you, and yawns. "Hi. I'm new. Tell me about you?"` : `${T.name} pads in from the shelter, fully grown, and looks around like it owns the place. "Right. What are we working on?"`);
     }, (msg) => { const m = $("#growMsg"); if (m) m.textContent = msg; });
     return;
   }
-  el.innerHTML = `<div class="lbl">growing up</div>` + growthHTML(T.growth);
+  el.innerHTML = `<div class="lbl">growing up</div>` + growthHTML(T.growth) +
+    `<p class="mute small" style="margin-top:14px">${T.growth.path === "born" ? `A raised cat grows with time or with talk, whichever comes first, and its mind upgrades at each stage. The growth stays with the cat if it's ever sold.` : `Adopted from a shelter: full look and full mind from day one.`}</p>`;
 }
 const refreshMini = (T) => { const el = document.querySelector(`[data-mini="${T.id}"]`); if (el) el.innerHTML = gridHTML(catGrid(T, 16, 0)); };
 
@@ -204,7 +256,7 @@ async function send(msg) {
     if (r.growth && st.T) {
       const before = st.T.growth?.stage;
       st.T = { ...st.T, growth: r.growth, age: r.growth.age };
-      renderGrowth(st.T);
+      renderGrowth(st.T); renderChips(st.T);
       if (before && before !== r.growth.stage) { st.wokeAt = performance.now(); refreshMini(st.T); addMsg("s", `✦ ${st.T.name} grew up: it's ${r.growth.stage === "grown" ? "fully grown now, crown and all" : "a young cat now"}.`); }
     }
     showLane(r.lane);
@@ -234,6 +286,7 @@ const lockCtx = (nonce) => ({ chainId: st.cfg.chainId, contract: st.cfg.souls, t
 
 function renderLock(T) {
   const L = T.pq || { unknown: true };
+  den.status("lock", L.unknown ? "·" : L.locked ? "locked" : "unlocked");
   if (L.unknown || !st.cfg?.souls) {
     $("#qState").innerHTML = `<span class="mute">Not on this contract yet.</span>`; $("#qBtns").innerHTML = ""; return;
   }
@@ -291,7 +344,7 @@ async function refreshLock(done) {
   sheet("quantum lock", "Done.", `<p>${done}</p><p class="mute">Updating…</p>`, []);
   await sleep(4500); // server caches lock state for 4s
   const T = await api(`/api/souls/${st.cur}`); st.T = T; st.wokeAt = performance.now();
-  $("#soulTraits").innerHTML = traitRows(T); renderLock(T);
+  $("#soulTraits").innerHTML = traitRows(T); renderLock(T); renderChips(T);
   const el = document.querySelector(`[data-mini="${st.cur}"]`); if (el) el.innerHTML = gridHTML(catGrid(T, 16, 0));
   $("#qBody").innerHTML = `<p>${done}</p>`;
 }
@@ -376,7 +429,8 @@ function frame(now) {
   const t = now / 1000;
   if (!$("#gate").classList.contains("hidden")) $("#gateArt").innerHTML = gridHTML(catGrid(SLEEPER, 34, t));
   else if (st.T) {
-    $("#soulArt").innerHTML = awakenHTML(st.T, 34, t);
+    $("#soulArt").innerHTML = awakenHTML(st.T, 26, t);
+    if (den.page === "lock") $("#qArt").innerHTML = gridHTML(catGrid({ ...st.T, crown: "lattice", phase: "solid", age: 1 }, 18, t));
     if (st.T.revealed && !st.T.growth?.path) drawChoice($("#grow"), st.T, t);
   }
 }

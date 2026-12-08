@@ -19,13 +19,28 @@
 .pick pre .s{color:var(--ink)}
 .pick b{font-weight:500;display:block}.pick small{color:var(--mute);font-size:13px}
 .work{border-right:1px solid var(--line);min-width:0}
-.altar{border-bottom:1px solid var(--line);padding:18px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;align-items:start}
-.altar > *{grid-column:2}
-.altar > pre{grid-column:1;grid-row:1 / span 9;position:sticky;top:calc(var(--navh,92px) + 12px)}
-.altar pre{margin:0 auto;font-size:9px;line-height:1.05;color:var(--mute);text-align:center}
-.altar pre .s{color:var(--ink)}
-.altar h2{font-size:34px;margin:4px 0 0}
-.altar .traits{border:1px solid var(--line);border-bottom:0}
+.catcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 26px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.catcard .art{position:relative}
+.catcard pre{margin:0;font-size:7.6px;line-height:1.05;color:var(--mute);text-align:center;cursor:pointer;user-select:none}
+.catcard pre .s{color:var(--ink)}
+.catcard h2{font-size:clamp(30px,3.4vw,42px);margin:2px 0}
+.catcard .who{display:flex;flex-direction:column;gap:6px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chips span{border:1px solid var(--line2);padding:2px 8px;font-size:12px;color:var(--mute);white-space:nowrap}
+.chips span b{color:var(--ink);font-weight:500}
+.chips span.hot{border-color:#8f97ff66;color:#c6c9ff}
+.allow{max-width:420px}.allowtop{display:flex;justify-content:space-between;gap:10px;font-size:13px;flex-wrap:wrap}
+.allow .meter{margin:6px 0 0}
+.quick{margin-top:6px;gap:8px;flex-wrap:wrap}.quick .sm{min-height:32px;font-size:12px;padding:0 10px}
+.purrs{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.purrs span{position:absolute;font-size:12px;color:var(--pom);animation:purr 1.6s ease-out forwards;white-space:nowrap}
+@keyframes purr{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),-70px)}}
+.page.pad{padding:18px 20px}
+.page .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.page .small{font-size:12.5px;line-height:1.55;margin:4px 0 10px}
+.page .traits{border:1px solid var(--line);border-bottom:0;margin-top:8px}
+.qwhy pre{margin:0 0 10px;font-size:9px;line-height:1.05;color:#8f97ff;text-align:center}
+.qwhy a{color:#8f97ff}
 .qlock{border:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .qlock .lbl{margin:0}
 .qstate{font-size:13px}.qstate b{font-weight:500}
@@ -65,9 +80,12 @@
   .chamber{grid-template-columns:minmax(0,1fr)}
   .gatewrap{grid-template-columns:minmax(0,1fr)}
   .work{border-right:0}
-  .altar{grid-template-columns:minmax(0,1fr)}
-  .altar > *,.altar > pre{grid-column:1;grid-row:auto;position:static}
-  .altar pre{font-size:7px}
+  .catcard{grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:12px}
+  .catcard pre{font-size:4.4px}
+  .catcard h2{font-size:26px}
+  .catcard #soulLin{display:none}
+  .chips span{font-size:11px;padding:1px 6px}
+  .page .cols{grid-template-columns:minmax(0,1fr)}
   /* the chat rides along the bottom of the screen and slides up when you open it */
   .room{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;height:auto;min-height:0;background:var(--bg2,#0d0e15);border-top:1px solid var(--line2)}
   .room #msgs,.room .sugg{display:none}
@@ -115,26 +133,48 @@
       <aside class="rail" id="rail" aria-label="Your cats"><div class="lbl">your cats</div></aside>
 
       <div class="work">
-      <section class="altar" aria-label="Cat">
-        <pre id="soulArt" aria-label="Your cat"></pre>
-        <div><div class="lbl" id="soulNo">·</div><h2 id="soulName">·</h2><div class="lbl" id="soulLin">·</div></div>
-        <div class="traits" id="soulTraits"></div>
-        <div>
-          <div class="lbl">allowance right now</div>
-          <div class="meter"><i id="allowBar" style="width:0%"></i></div>
-          <div style="font-size:13px"><b id="allowTxt">·</b> <span class="mute">HYPE left · refills each epoch</span></div>
-        </div>
-        <div class="grow" id="grow" aria-live="polite"></div>
-        <div class="lanes" id="lanes"></div>
-        <div class="qlock" id="qlock">
-          <div class="lbl">quantum lock</div>
-          <div class="qstate" id="qState">·</div>
-          <div class="row" id="qBtns"></div>
-        </div>
-        <div class="row"><button class="sm" id="shareBtn" type="button">[ share on X ]</button><button class="sm" id="forget" type="button">[ clear memory ]</button><a class="sm btn" id="metaLink" href="#">[ metadata ↗ ]</a></div>
-      </section>
+        <section class="catcard" aria-label="Cat">
+          <div class="art"><pre id="soulArt" aria-label="Your cat. Click to pet it." title="pet me"></pre><div class="purrs" id="purrs" aria-hidden="true"></div></div>
+          <div class="who">
+            <div class="lbl" id="soulNo">·</div>
+            <h2 id="soulName">·</h2>
+            <div class="lbl" id="soulLin">·</div>
+            <div class="chips" id="chips"></div>
+            <div class="allow">
+              <div class="allowtop"><span class="lbl">allowance</span><span><b id="allowTxt">·</b> <span class="mute">HYPE left · refills hourly</span></span></div>
+              <div class="meter"><i id="allowBar" style="width:0%"></i></div>
+            </div>
+            <div class="row quick"><button class="sm" id="shareBtn" type="button">[ share on X ]</button><button class="sm" id="forget" type="button">[ clear memory ]</button><a class="sm btn" id="metaLink" href="#">[ metadata ↗ ]</a></div>
+          </div>
+        </section>
 
-        <section id="playground" aria-label="Playground"></section>
+        <div class="dock" id="dock"></div>
+
+        <div class="stage" id="stage">
+          <section class="page pad" id="pageCat" aria-label="Traits and minds">
+            <div class="cols">
+              <div><div class="lbl">traits</div><div class="traits" id="soulTraits"></div></div>
+              <div><div class="lbl">its minds</div><p class="mute small">Each message goes to the lane that fits it. The highlighted lane answered last.</p><div class="lanes" id="lanes"></div></div>
+            </div>
+          </section>
+          <section class="page pad" id="pageGrow" aria-label="Growing up">
+            <div class="grow" id="grow" aria-live="polite"></div>
+          </section>
+          <section class="page pad" id="pageLock" aria-label="Quantum lock">
+            <div class="cols">
+              <div class="qlock" id="qlock">
+                <div class="lbl">quantum lock</div>
+                <div class="qstate" id="qState">·</div>
+                <div class="row" id="qBtns"></div>
+              </div>
+              <div class="qwhy">
+                <pre aria-hidden="true" id="qArt"></pre>
+                <p class="mute small">A locked cat moves only with your wallet <b>and</b> a one-time, hash-based signature from your cat phrase, so a quantum computer that cracks wallet keys still can't take it. It keeps chatting. Unlock before you sell. <a href="/quantum">How it works →</a></p>
+              </div>
+            </div>
+          </section>
+          <section class="page" id="playground" aria-label="Playground"></section>
+        </div>
       </div>
 
       <section class="room chat" id="room" aria-label="Conversation">
