@@ -649,6 +649,29 @@ function codeFrame(t) {
   $("#nCode").innerHTML = out.join("\n");
 }
 
+// Gaming: two cats rally a ball across a tiny arena; paddles chase it, the score and Elo tick up as points land.
+function gameFrame(t) {
+  const W = 19, H = 4, tri = (v, n) => { const p = ((v % (2 * n)) + 2 * n) % (2 * n); return p <= n ? p : 2 * n - p; };
+  const bx = 1 + Math.round(tri(t * 7, W - 3)), by = Math.round(tri(t * 3.1, H - 1));
+  const toward = Math.floor((t * 7) / (W - 3)) % 2 === 0;          // ball heading right?
+  const lead = (side) => Math.max(0, Math.min(H - 2, by - (side === toward ? 0 : Math.round(Math.sin(t * 2) + 1))));
+  const lp = lead(false), rp = lead(true);
+  const pt = Math.floor(t / 4.2), a = (pt * 5 + 3) % 10, b = (pt * 3 + 1) % 10;
+  const rows = Array.from({ length: H }, (_, y) => {
+    const r = Array.from({ length: W }, (_, x) => (x === 9 ? `<span class="s">:</span>` : " "));
+    if (y === lp || y === lp + 1) r[0] = `<span class="c">]</span>`;
+    if (y === rp || y === rp + 1) r[W - 1] = `<span class="c">[</span>`;
+    if (y === by) r[bx] = `<span class="pom">o</span>`;
+    return " " + r.join("");
+  });
+  const elo = 1240 + pt * 6 % 90;
+  $("#nGame").innerHTML = [
+    ` <span class="c">=^.^=</span>  ${a} <span class="s">:</span> ${b}  <span class="c">=^o^=</span>`,
+    " " + "-".repeat(W), ...rows, " " + "-".repeat(W),
+    ` <span class="s">ranked · elo ${elo}</span> <span class="${a >= b ? "c" : "pom"}">${a >= b ? "▲" : "▼"}</span>`
+  ].join("\n");
+}
+
 // ------------------------------------------------------------------ post-quantum: hash chains and signed receipts
 // Uses the real WOTS digit math from /pq.js, so the chain lengths on screen are the ones a real signature would have.
 const waitVisible = async (n) => { while (!visible.has(n)) await sleep(400); };
@@ -733,7 +756,7 @@ function loop(now) {
   galDrift(now);
   if (now - last > 90) {
     last = now; const t = now / 1000;
-    introFrame(now); heroFrame(now); bgFrame(now); galFrame(t); sideFrame(t); flowFrame(now); eyeFrame(t); scrollFrame(t); tradeFrame(t); codeFrame(t);
+    introFrame(now); heroFrame(now); bgFrame(now); galFrame(t); sideFrame(t); flowFrame(now); eyeFrame(t); scrollFrame(t); tradeFrame(t); codeFrame(t); gameFrame(t);
   }
   requestAnimationFrame(loop);
 }
@@ -741,7 +764,7 @@ function loop(now) {
 (async () => {
   try { cfg = await api("/api/config"); fillStatus(cfg, null); } catch {}
   await refresh(); setInterval(refresh, 5000);
-  if (RM) { const n = performance.now(); introFrame(n); heroFrame(n); bgFrame(n); setTimeout(() => { galFrame(0); sideFrame(0); }, 900); flowFrame(n); eyeFrame(0); scrollFrame(3); tradeFrame(2); codeFrame(9); }
+  if (RM) { const n = performance.now(); introFrame(n); heroFrame(n); bgFrame(n); setTimeout(() => { galFrame(0); sideFrame(0); }, 900); flowFrame(n); eyeFrame(0); scrollFrame(3); tradeFrame(2); codeFrame(9); gameFrame(1); }
   else requestAnimationFrame(loop);
 })();
 
