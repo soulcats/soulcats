@@ -234,6 +234,8 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .ld-card h3{font:400 30px/1.1 "Instrument Serif",serif;margin:0 0 8px}
 .ld-card p{color:var(--mute);margin:0}
 .ld-stampc{position:absolute;top:16px;right:16px;border:1px solid var(--pom);color:var(--pom);padding:2px 8px;font-size:13px;transform:rotate(-4deg)}
+.ld-stampc.live{border-color:#7ddc8a;color:#7ddc8a}
+.ld-golive{display:inline-block;margin-top:12px;font-size:13.5px;color:var(--cobh);text-decoration:none}.ld-golive:hover{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.caret::after{animation:none}}
 .obol .ld-copy p{color:#d6d8ff}
 
