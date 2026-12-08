@@ -2,6 +2,7 @@
 // USDC its holder puts in. Every change that matters is signed by the holder's wallet; the trading service
 // checks that signature against who holds the cat on-chain, so the site alone can't move a cat's money.
 import { esc, api, signText, signTyped, eth } from "/core.js";
+import { connectedView, style as hcStyle } from "/hlconnect.js";
 
 const TIER = { 0: "Conservative", 1: "Balanced", 2: "Degen" };
 const HL_API = "https://api.hyperliquid.xyz";
@@ -54,10 +55,21 @@ export function tradingView(P, body) {
   style();
   const id = P.id, name = P.ctx.catName?.() || "your cat";
   const call = (path = "", opts) => api(`/api/souls/${id}/trading${path}`, opts);
-  body.innerHTML = `<div class="tr"><p class="busy">checking ${esc(name)}'s trading account</p></div>`;
-  const root = body.firstElementChild;
+  // two ways to trade: the cat's own account you fund (copy trading), or your own Hyperliquid account, connected
+  hcStyle();
+  const modeKey = `soulcats-trmode-${id}`;
+  let mode = "own"; try { mode = localStorage.getItem(modeKey) || "own"; } catch {}
+  body.innerHTML = `<div class="trmode" role="group" aria-label="Which account"><button type="button" data-mode="own" aria-pressed="${mode === "own"}">[ ${esc(name)}'s own account ]</button><button type="button" data-mode="mine" aria-pressed="${mode === "mine"}">[ my Hyperliquid account ]</button></div>
+    <div class="tr"><p class="busy">checking ${esc(name)}'s trading account</p></div>`;
+  const root = body.querySelector(".tr");
   let timer = null;
   const stillHere = () => P.id === id && P.tab === "trading" && root.isConnected;
+  body.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.mode === mode) return;
+    try { localStorage.setItem(modeKey, b.dataset.mode); } catch {}
+    tradingView(P, body);
+  }));
+  if (mode === "mine") { connectedView(P, root, { stillHere }); return; }
   const say = (el, text, kind = "") => { if (el) { el.textContent = text; el.className = "msg " + kind; } };
 
   async function refresh() {

@@ -5,6 +5,7 @@ import * as pq from "/pq.js";
 import { shareCats } from "/share.js";
 import { createPlayground } from "/playground.js";
 import { createDen } from "/den.js";
+import { draftCard, isTradeIntent } from "/hlconnect.js";
 
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DEMO = !!window.SOULCATS_DEMO || new URLSearchParams(location.search).has("demo");
@@ -148,6 +149,9 @@ async function selectSoul(id) {
   document.title = `${T.revealed ? T.name : "Cat #" + pad4(id)} · Den`;
   $("#chatWho").textContent = `chatting with ${T.revealed ? T.name : "#" + pad4(id)}`;
   pg.load(id);
+  // is this cat connected to the holder's own Hyperliquid account? then trade requests in chat get a draft to sign
+  st.hl = false;
+  api(`/api/souls/${id}/trading/account`).then((a) => { if (st.cur === id) st.hl = !!a.connected; }).catch(() => {});
   $("#msgs").innerHTML = "";
   try {
     const h = await api(`/api/souls/${id}/history`);
@@ -247,12 +251,23 @@ async function send(msg) {
   st.busy = true; $("#sendBtn").disabled = true; $("#chatIn").value = "";
   addMsg("u", msg);
   const d = addMsg("s", "…");
+  const cid = st.cur, catName = st.T?.revealed ? st.T.name : "your cat";
+  const drafting = st.hl && isTradeIntent(msg)
+    ? api(`/api/souls/${cid}/trading/draft`, { method: "POST", body: JSON.stringify({ text: msg }) }).catch((e) => ({ error: e.message })) : null;
   try {
     const r = await api("/api/chat", { method: "POST", body: JSON.stringify({ tokenId: st.cur, message: msg }) });
     d.querySelector(".t").textContent = r.reply;
     const rt = document.createElement("div"); rt.className = "route"; rt.textContent = `→ ${r.lane} · ${r.model} · ${fmt(r.tokens)} tok · ${r.costHype} HYPE`; if (r.pq) rt.appendChild(pqLink(r.pq)); d.appendChild(rt);
     addActs(d, r.reply);
     setAllowance(r.availableHype, r.grantedHype);
+    if (drafting) {
+      const dr = await drafting;
+      if (dr?.draft && st.cur === cid) {
+        d.appendChild(draftCard(cid, catName, dr.draft, { onDone: () => den.toast("sent to Hyperliquid ✓") }));
+        if (dr.availableHype) setAllowance(dr.availableHype, dr.grantedHype);
+        $("#msgs").scrollTop = 1e6;
+      }
+    }
     if (r.growth && st.T) {
       const before = st.T.growth?.stage;
       st.T = { ...st.T, growth: r.growth, age: r.growth.age };

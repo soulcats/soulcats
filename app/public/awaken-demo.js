@@ -59,6 +59,63 @@ function trades(id) {
   }
   return tradeState.get(id);
 }
+// ---- the holder's own Hyperliquid account (sample): cat 12 is connected, the others aren't yet
+const PX = { BTC: 97420, ETH: 3712.4, SOL: 182.35, HYPE: 41.27 };
+const LIMITS = { maxMarginUsd: 100, maxLeverage: 5, dailyAutoUsd: 200, coins: [] };
+const accts = new Map([[12, { connected: true, status: "active", account: "0xd3m0000000000000000000000000000000000c47", agent: "0xa9e7000000000000000000000000000000000001",
+  equity: 1840.22, withdrawable: 1512.9, limits: { ...LIMITS }, spentToday: 20, copySub: null,
+  subAccounts: [{ address: "0x5ab0000000000000000000000000000000000001", name: "cat trades" }],
+  positions: [{ coin: "ETH", size: 0.054, side: "long", entry: 3650.1, mid: 3712.4, upnl: 3.36 }],
+  orders: [{ coin: "ETH", oid: 901, side: "sell", size: "0.054", price: "3467.6", trigger: "3467.6", kind: "Stop Market", reduceOnly: true }],
+  automations: [{ id: 1, spec: { kind: "dca", coin: "ETH", runs: 7 }, text: "buy long ETH with $20 at 1x every 24h, 7 times", status: "on", state: { runs: 2 }, note: null, created: Date.now() / 1000 - 86400 * 2 }],
+  log: [{ type: "order", source: "automation #1", text: "(sample) long ETH $20 × 1x (0.0054 ETH) filled at 3,702.2", time: Date.now() - 3 * 3600e3 },
+    { type: "order", source: "you", text: "(sample) long ETH $50 × 4x filled at 3,650.1; stop loss at 3,467.6", time: Date.now() - 26 * 3600e3 },
+    { type: "connected", text: "connected your Hyperliquid account", time: Date.now() - 30 * 3600e3 }] }]]);
+const acct = (id) => accts.get(id) || { connected: false, status: null, limits: { ...LIMITS } };
+let autoSeq = 10;
+const autoText = (p) => p.kind === "dca" ? `buy ${p.side} ${p.coin} with $${p.usd} at ${p.leverage}x every ${p.everyHours}h, ${p.runs} times`
+  : p.kind === "trigger" ? `when ${p.coin} goes ${p.when} ${p.price}, ${p.then === "close" ? `close ${p.pct || 100}% of ${p.coin}` : `open ${p.side} ${p.coin} $${p.usd} at ${p.leverage}x`}`
+  : `close ${p.coin} if it falls back ${p.trailPct}% from its best price`;
+function demoAct(id, what, p) {
+  const a = acct(id);
+  if (!a.connected) throw Object.assign(new Error("connect your Hyperliquid account first"), { status: 400 });
+  const log = (text) => a.log.unshift({ type: what, source: "you", text: "(sample) " + text, time: Date.now() });
+  const coin = String(p.coin || "").toUpperCase();
+  if (what === "order") {
+    if (!PX[coin]) throw Object.assign(new Error(`${coin || "that"} isn't in the demo (try BTC, ETH, SOL or HYPE)`), { status: 400 });
+    if (p.usd > a.limits.maxMarginUsd) throw Object.assign(new Error(`margin must be between 1 and ${a.limits.maxMarginUsd}`), { status: 400 });
+    if (p.leverage > a.limits.maxLeverage) throw Object.assign(new Error(`leverage max is ${a.limits.maxLeverage}x with your limits`), { status: 400 });
+    const sz = +(p.usd * p.leverage / PX[coin]).toFixed(4) * (p.side === "short" ? -1 : 1);
+    const ex = a.positions.find((x) => x.coin === coin);
+    if (ex) ex.size = +(ex.size + sz).toFixed(4); else a.positions.push({ coin, size: sz, side: sz > 0 ? "long" : "short", entry: PX[coin], mid: PX[coin], upnl: 0 });
+    const text = `${p.side} ${coin} $${p.usd} × ${p.leverage}x filled at ${PX[coin]}${p.slPct ? `; stop loss at ${(PX[coin] * (1 - (p.side === "long" ? 1 : -1) * p.slPct / 100)).toFixed(1)}` : ""}`;
+    log(text); return { ok: true, text };
+  }
+  if (what === "close") { a.positions = a.positions.filter((x) => x.coin !== coin); log(`closed ${coin}`); return { ok: true, text: `closed ${p.pct || 100}% of ${coin}` }; }
+  if (what === "protect") { log(`${coin}: TP/SL set`); return { ok: true, text: `take profit +${p.tpPct ?? "-"}% / stop loss -${p.slPct ?? "-"}% set on ${coin}` }; }
+  if (what === "cancel") { a.orders = a.orders.filter((o) => o.oid !== p.oid); return { ok: true }; }
+  if (what === "automation") { const t = autoText({ ...p, coin }); a.automations.unshift({ id: ++autoSeq, spec: { ...p, coin }, text: t, status: "on", state: {}, note: null, created: Date.now() / 1000 }); log("new automation: " + t); return { ok: true, text: t }; }
+  if (what === "remove" || what === "pause") { const x = a.automations.find((y) => y.id === p.id); if (x) x.status = what === "remove" ? "removed" : p.on ? "on" : "paused"; a.automations = a.automations.filter((y) => y.status !== "removed"); return { ok: true }; }
+  if (what === "limits") { a.limits = { maxMarginUsd: +p.maxMarginUsd, maxLeverage: +p.maxLeverage, dailyAutoUsd: +p.dailyAutoUsd, coins: String(p.coins || "").split(/[\s,]+/).filter(Boolean).map((c) => c.toUpperCase()) }; return { ok: true, limits: a.limits }; }
+  if (what === "copy") { a.copySub = p.stop ? null : p.sub; log(p.stop ? "stopped copying" : `copying top traders on ${p.sub.slice(0, 6)}…`); return { ok: true }; }
+  if (what === "disconnect") { accts.delete(id); return { ok: true }; }
+  throw Object.assign(new Error("not in the demo"), { status: 404 });
+}
+function demoDraft(text) {
+  const t = text.toLowerCase(), coin = (t.match(/\b(btc|eth|sol|hype)\b/) || [])[1]?.toUpperCase();
+  const usd = +(t.match(/\$\s?(\d+(?:\.\d+)?)/) || [])[1] || null, lev = +(t.match(/(\d+)\s?x\b/) || [])[1] || 1;
+  const sl = +(t.match(/stop(?: loss)?(?: at| of)?\s?-?(\d+(?:\.\d+)?)\s?%/) || [])[1] || null, tp = +(t.match(/(?:take profit|tp)(?: at| of)?\s?\+?(\d+(?:\.\d+)?)\s?%/) || [])[1] || null;
+  if (!coin) return { kind: "none", note: "(sample) Which coin? In the demo I know BTC, ETH, SOL and HYPE." };
+  if (/\bclose\b/.test(t)) return { kind: "close", note: "(sample) Closing it at market.", payload: { coin, pct: 100 } };
+  if (/\btrail/.test(t)) return { kind: "automation", note: "(sample) A trailing stop that follows the price up.", payload: { kind: "trail", coin, trailPct: +(t.match(/(\d+(?:\.\d+)?)\s?%/) || [])[1] || 5 } };
+  if (/every|each|daily|dca/.test(t)) return { kind: "automation", note: "(sample) Small buys on a schedule, inside your daily budget.", payload: { kind: "dca", coin, side: /short/.test(t) ? "short" : "long", usd: usd || 20, leverage: lev, everyHours: /week/.test(t) && !/day|daily/.test(t) ? 168 : 24, runs: 7 } };
+  const below = t.match(/(?:below|under|dips? to|drops? to)\s?\$?(\d+(?:\.\d+)?)/), above = t.match(/(?:above|over|breaks?)\s?\$?(\d+(?:\.\d+)?)/);
+  if (below || above) return { kind: "automation", note: "(sample) I'll watch the price and open it when it gets there.", payload: { kind: "trigger", coin, when: below ? "below" : "above", price: +(below || above)[1], then: "open", side: /short/.test(t) ? "short" : "long", usd: usd || 25, leverage: lev, slPct: sl, tpPct: tp, pct: 100 } };
+  if (!usd) return { kind: "none", note: `(sample) How much margin for the ${coin} ${/short/.test(t) ? "short" : "long"}?` };
+  const capped = Math.min(usd, LIMITS.maxMarginUsd), lv = Math.min(lev, LIMITS.maxLeverage);
+  return { kind: "order", note: `(sample) ${capped < usd || lv < lev ? `Capped to your limits ($${LIMITS.maxMarginUsd}, ${LIMITS.maxLeverage}x). ` : ""}Check it and sign if it looks right.`, payload: { coin, side: /short|sell/.test(t) ? "short" : "long", usd: capped, leverage: lv, type: "market", limitPx: null, tpPct: tp, slPct: sl } };
+}
+
 const tradeView = (id) => ({ tokenId: id, dryRun: false, feeBps: 1000, minStartUsd: 20, tiers: TIERS, defaults: { risk: 1, tpPct: 8 }, lessons: LESSONS, ...trades(id) });
 window.SOULCATS_DEMO_SIGN = async () => { await wait(500); return "0x" + "d3".repeat(65); };
 
@@ -98,6 +155,11 @@ window.SOULCATS_DEMO_API = async (path, opts = {}) => {
   if ((m = path.match(/^\/api\/souls\/(\d+)\/trading(?:\/(\w+))?$/))) {
     const id = +m[1], rest = m[2] || "", t = trades(id);
     if (!rest) return tradeView(id);
+    if (rest === "account") return acct(id);
+    if (rest === "connect") return { agentAddress: "0xa9e7000000000000000000000000000000000002", agentName: `soulcat ${id}`, account: "0xd3m0000000000000000000000000000000000c47", hyperliquidChain: "Mainnet" };
+    if (rest === "confirm") { await wait(700); accts.set(id, { connected: true, status: "active", account: "0xd3m0000000000000000000000000000000000c47", agent: "0xa9e7…", equity: 640, withdrawable: 640, limits: { ...LIMITS }, spentToday: 0, copySub: null, subAccounts: [], positions: [], orders: [], automations: [], log: [{ type: "connected", text: "connected your Hyperliquid account", time: Date.now() }] }); return { ok: true, status: "active" }; }
+    if (rest === "act") { await wait(600); return demoAct(id, body.what, JSON.parse(body.payload)); }
+    if (rest === "draft") { await wait(900); left.set(id, Math.max(0, left.get(id) - .0002)); return { draft: demoDraft(body.text), model: "claude-sonnet-5-5", availableHype: left.get(id).toFixed(4), grantedHype: "0.0042", costHype: "0.0002" }; }
     if (rest === "start") { Object.assign(t, { enabled: true, status: "Pending", risk: body.risk, riskName: TIERS[body.risk].name, account: "0x5ca7" + String(id).padStart(4, "0") + "c0ffee0000000000000000000000beef" }); return { ok: true }; }
     if (rest === "settings") {
       const p = JSON.parse(body.payload);

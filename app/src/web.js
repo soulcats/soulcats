@@ -224,6 +224,20 @@ async function route(req, res, store) {
         const b = await body(req);
         return send(res, 200, await trading[rest](id, b));
       }
+      if (rest === "account" && req.method === "GET") return send(res, 200, await trading.account(id));
+      if (req.method === "POST" && ["connect", "confirm", "act"].includes(rest)) {
+        if (limited(addr, cfg.chatPerMinute * 2)) throw fail(429, "Slow down a little. Try again in a minute.");
+        const b = await body(req);
+        return send(res, 200, await ({ connect: trading.connectPrepare, confirm: trading.connectConfirm, act: trading.act })[rest](id, b));
+      }
+      if (req.method === "POST" && rest === "draft") {
+        if (limited(addr, cfg.chatPerMinute)) throw fail(429, "Slow down a little. Try again in a minute.");
+        const b = await body(req);
+        const text = String(b.text || "").trim();
+        if (!text || text.length > 600) throw fail(400, "Tell your cat what to trade, in under 600 characters");
+        const r = await trading.draft(store, await traitsFor(store, id), text);
+        return send(res, 200, { draft: r.draft, model: r.model, costHype: formatHype(r.costWei, 6), availableHype: formatHype(r.availableWei), grantedHype: formatHype(r.grantedWei) });
+      }
       if (req.method === "POST" && rest === "review") {
         if (limited(addr, cfg.chatPerMinute)) throw fail(429, "Slow down a little. Try again in a minute.");
         const T = await traitsFor(store, id);
